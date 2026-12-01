@@ -44,8 +44,24 @@ echo Dung trinh bien dich: "%ISCC%"
 
 echo.
 echo Xong! File exe: dist\FocusWind\FocusWind.exe   Bo cai: dist\FocusWind-Setup.exe
-echo Ma sha256 cua bo cai ^(tuy chon, dan vao latest.json de app kiem tra file tai ve^):
-certutil -hashfile dist\FocusWind-Setup.exe SHA256
+
+rem latest.json dang ghi dung so phien ban nay = ban nay da phat hanh truoc do:
+rem khong ghi lai, vi sha256 se la cua ban build moi trong khi file tren Release van la ban cu.
+set "CURVER="
+for /f "delims=" %%V in ('python -c "import json;print(json.load(open('latest.json',encoding='utf-8'))['version'])" 2^>nul') do set "CURVER=%%V"
+if /i "%CURVER%"=="%APPVER%" (
+  echo CANH BAO: latest.json van dang ghi ban %APPVER% - ban nay da phat hanh roi.
+  echo Khong ghi lai latest.json de tranh sha256 sai. Hay tang APP_VERSION trong version.py roi build lai.
+  pause
+  exit /b 0
+)
+
+rem Ghi latest.json: so phien ban + link tai truc tiep file cua Release + sha256 cua bo cai vua build
+python -c "import hashlib,json,pathlib,sys;v=sys.argv[1];p=pathlib.Path('latest.json');d=json.loads(p.read_text(encoding='utf-8'));d['version']=v;d['url']='https://github.com/Twilight-Stargazing/Focus-Wind/releases/download/v'+v+'/FocusWind-Setup.exe';d['sha256']=hashlib.sha256(pathlib.Path('dist/FocusWind-Setup.exe').read_bytes()).hexdigest();p.write_text(json.dumps(d,ensure_ascii=False)+chr(10),encoding='utf-8');print(json.dumps(d,ensure_ascii=False))" %APPVER% || goto :err
+
+echo.
+echo latest.json da cap nhat cho ban %APPVER%.
+echo BUOC TIEP: tao Release v%APPVER% tren GitHub kem FocusWind-Setup.exe, ROI MOI commit + push latest.json.
 pause
 exit /b 0
 

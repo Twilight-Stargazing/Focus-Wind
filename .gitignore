@@ -1,0 +1,13 @@
+# Môi trường & sản phẩm build (không phải mã nguồn)
+.venv/
+build/
+dist/
+__pycache__/
+*.pyc
+
+# Nhánh thử nghiệm Rust ngoài app
+rust/
+
+# File tạm
+_bench_tmp.py
+*.log

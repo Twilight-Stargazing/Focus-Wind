@@ -48,7 +48,7 @@ Focus Wind là ứng dụng desktop giúp bạn tập trung học tập và làm
 ## 💻 Yêu cầu hệ thống
 
 - Đã kiểm tra trên Windows 10 và Windows 11. Các phiên bản khác chưa được kiểm tra.
-- Ứng dụng được viết bằng Python và [pywebview](https://pywebview.flowrl.com/).
+- Ứng dụng được viết bằng Rust+Tauri.
 - Hoạt động offline là chính (khoảng 90%). Một số tính năng nhỏ cần kết nối mạng, ví dụ kiểm tra cập nhật.
 
 ## 📥 Cài đặt
@@ -123,7 +123,7 @@ Focus Wind is a desktop app that helps you stay focused while studying and worki
 ## 💻 Requirements
 
 - Tested on Windows 10 and Windows 11. Other versions have not been tested.
-- Built with Python and [pywebview](https://pywebview.flowrl.com/).
+- Built with Rust+Tauri.
 - Mostly offline (about 90%). A few small features need an internet connection, such as checking for updates.
 
 ## 📥 Installation

@@ -1,13 +1,8 @@
-# Môi trường & sản phẩm build (không phải mã nguồn)
-.venv/
-build/
+# Sản phẩm build & cache biên dịch (không phải mã nguồn)
+src-tauri/target/
 dist/
-__pycache__/
-*.pyc
+build/
 
-# Nhánh thử nghiệm Rust ngoài app
-rust/
-
-# File tạm
-_bench_tmp.py
+# File tạm & log
 *.log
+*.tmp

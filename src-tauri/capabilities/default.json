@@ -1,0 +1,10 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Quyền mặc định cho Focus Wind",
+  "windows": ["main", "glint"],
+  "permissions": [
+    "core:default",
+    "notification:default"
+  ]
+}

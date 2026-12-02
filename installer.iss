@@ -1,11 +1,11 @@
 #ifndef AppVersion
-  #error Hay chay build.bat de bien dich (so phien ban lay tu version.py)
+  #error Hay chay build-tauri.bat de bien dich (so phien ban lay tu version.py)
 #endif
 
 [Setup]
 AppName=Focus Wind
 AppVersion={#AppVersion}
-AppPublisher=Focus Wind
+AppPublisher=Twilight Stargazing
 DefaultDirName={autopf}\Focus Wind
 DefaultGroupName=Focus Wind
 OutputDir=dist
@@ -31,7 +31,7 @@ Source: "dist\FocusWind\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdir
 [Icons]
 Name: "{autoprograms}\Focus Wind"; Filename: "{app}\FocusWind.exe"
 Name: "{autodesktop}\Focus Wind"; Filename: "{app}\FocusWind.exe"; Tasks: desktopicon
-Name: "{userstartup}\Focus Wind"; Filename: "{app}\FocusWind.exe"; Parameters: "--keeper"; Tasks: startupicon
+Name: "{userstartup}\Focus Wind"; Filename: "{app}\FocusWind.exe"; Parameters: "--tray"; Tasks: startupicon
 
 [Run]
 Filename: "{app}\FocusWind.exe"; Description: "Mở Focus Wind"; Flags: nowait postinstall

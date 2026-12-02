@@ -8,6 +8,7 @@
 font:14px/1.4 var(--ff)}
 body{background:linear-gradient(135deg,var(--g1),var(--g2)) fixed;color:var(--fg);height:100vh;overflow:hidden;user-select:none;-webkit-user-select:none}
 body.nofx *,body.nofx *::before,body.nofx *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 input,textarea{user-select:text;-webkit-user-select:text}
 .ic{font:16px "Segoe Fluent Icons","Segoe MDL2 Assets";font-style:normal;line-height:1}
 #app{display:grid;grid-template-columns:230px 1fr;height:100vh;transition:grid-template-columns .32s var(--ez)}
@@ -532,7 +533,7 @@ body.isl.sb #sbGrid{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-r
 <div id=boot><i class=spin></i></div>
 <div id=app>
 <nav><div class=nwrap><div id=ind></div>
-<div class=nbrand><img src="../icon.ico" alt=""><b>Focus Wind</b><button class="btn ib" id=sbT aria-label="Thu gọn thanh bên" aria-expanded=true><i class=ic>&#xE700;</i></button></div>
+<div class=nbrand><img src="icon.ico" alt=""><b>Focus Wind</b><button class="btn ib" id=sbT aria-label="Thu gọn thanh bên" aria-expanded=true><i class=ic>&#xE700;</i></button></div>
 <button class="ni on" data-p=notes><i class=ic>&#xE70B;</i>Ghi chú</button>
 <button class=ni data-p=music><i class=ic>&#xE8D6;</i>Âm nhạc</button>
 <button class=ni data-p=pomo><i class=ic>&#xE916;</i>Pomodoro</button>
@@ -610,7 +611,7 @@ body.isl.sb #sbGrid{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-r
 </section>
 <section class=page id=p-set><div class=hd><div class=hd-tabs><h1>Cài đặt</h1><div class=seg id=sTabs><button data-t=ui class=on>Giao diện</button><button data-t=ntf>Thông báo</button><button data-t=hk>Phím tắt</button><button data-t=perf>Hiệu năng</button><button data-t=sys>Hệ thống</button><button data-t=about>Giới thiệu</button></div></div></div>
 <div class=card data-st=about>
-<div class=abr><img src="../icon.ico" alt=""><b>Focus Wind</b><span class=v>v<span id=abVer>…</span> · Twilight Stargazing</span><span class=lk><a id=abDc href="https://discord.gg/7pWeXW7cns" aria-label="Cộng đồng Discord"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:#5865f2"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.3.6a18.3 18.3 0 0 1 4.3 2.2 17.4 17.4 0 0 1-14.8 0A18.3 18.3 0 0 1 8.9 3.6L8.6 3a19.8 19.8 0 0 0-4.9 1.4C.5 9.1-.3 13.7.1 18.2a19.9 19.9 0 0 0 6 3l.8-1.3a12 12 0 0 1-1.9-.9l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-1.9.9l.8 1.3a19.9 19.9 0 0 0 6-3c.5-5.2-.7-9.8-2.8-13.8ZM8 15.3c-1.2 0-2.1-1.1-2.1-2.4S6.8 10.5 8 10.5s2.2 1.1 2.1 2.4c0 1.3-1 2.4-2.1 2.4Zm8 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-1 2.4-2.1 2.4Z"/></svg></a><a id=abGh href="https://github.com/Twilight-Stargazing/Focus-Wind" aria-label="Mã nguồn trên GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.7 2.6 1.2 3.3.9.1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6a11.5 11.5 0 0 0 7.7-10.9A11.5 11.5 0 0 0 12 .5Z"/></svg></a></span></div>
+<div class=abr><img src="icon.ico" alt=""><b>Focus Wind</b><span class=v>v<span id=abVer>…</span> · Twilight Stargazing</span><span class=lk><a id=abDc href="https://discord.gg/7pWeXW7cns" aria-label="Cộng đồng Discord"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:#5865f2"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.3.6a18.3 18.3 0 0 1 4.3 2.2 17.4 17.4 0 0 1-14.8 0A18.3 18.3 0 0 1 8.9 3.6L8.6 3a19.8 19.8 0 0 0-4.9 1.4C.5 9.1-.3 13.7.1 18.2a19.9 19.9 0 0 0 6 3l.8-1.3a12 12 0 0 1-1.9-.9l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-1.9.9l.8 1.3a19.9 19.9 0 0 0 6-3c.5-5.2-.7-9.8-2.8-13.8ZM8 15.3c-1.2 0-2.1-1.1-2.1-2.4S6.8 10.5 8 10.5s2.2 1.1 2.1 2.4c0 1.3-1 2.4-2.1 2.4Zm8 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-1 2.4-2.1 2.4Z"/></svg></a><a id=abGh href="https://github.com/Twilight-Stargazing/Focus-Wind" aria-label="Mã nguồn trên GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.7 2.6 1.2 3.3.9.1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6a11.5 11.5 0 0 0 7.7-10.9A11.5 11.5 0 0 0 12 .5Z"/></svg></a></span></div>
 <div class=row><div><b>Tự kiểm tra cập nhật</b><div class=sub>Bật: báo mọi bản mới. Tắt: chỉ báo bản lớn (2.0, 3.0...)</div></div><input type=checkbox class=sw id=sU></div>
 <div class=row><div><b>Xem lại hướng dẫn</b><div class=sub>Chạy lại tour 5 bước: Ghi chú, Pomodoro, Âm nhạc, Glint, Widget</div></div><button class=btn id=tourAgain><i class=ic>&#xE897;</i>Xem lại</button></div>
 </div>
@@ -627,6 +628,7 @@ body.isl.sb #sbGrid{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-r
 <div class=card data-st=ntf>
 <div class=gh>Thông báo</div>
 <div class=row><div><b>Thông báo Windows</b><div class=sub>Hiện thông báo khi hết giờ Pomodoro</div></div><input type=checkbox class=sw id=sN></div>
+<div class=row><div><b>Chạy ngầm Pomodoro & nghỉ mắt</b><div class=sub>Tiếp tục đếm giờ và nhắc hết giờ khi thu nhỏ xuống khay</div></div><input type=checkbox class=sw id=sBgPomo></div>
 <div class=row><div><b>Nhắc nghỉ mắt (20-20-20)</b><div class=sub>Mỗi 20 phút nhìn xa 20 giây. Bật: khi Glint bật sẽ hiện toast mờ dần, tắt: dùng thông báo Windows</div></div><input type=checkbox class=sw id=eOn></div>
 <div class=row id=eRow style="display:none"><div><b>Chu kỳ</b><div class=sub>Số phút giữa các lần nhắc (1-120)</div></div><div class=numf><input type=text inputmode=numeric maxlength=3 id=eInt value=20 aria-label="Chu kỳ (phút)" autocomplete=off><span>phút</span></div></div>
 <div class=row id=eRow2 style="display:none"><div><b>Thời gian nghỉ</b><div class=sub>Số giây nhìn xa (5-60)</div></div><div class=numf><input type=text inputmode=numeric maxlength=3 id=eDur value=20 aria-label="Thời gian nghỉ (giây)" autocomplete=off><span>giây</span></div></div>
@@ -683,7 +685,8 @@ function info(title,html){const ov=h('div',{class:'mo',role:'dialog','aria-modal
  h('div',{class:'card mc'},h('h2',{style:'margin:0'},title),h('div',{class:'sub xl',style:'line-height:1.6',innerHTML:html}),
   h('div',{style:'display:flex;justify-content:flex-end'},h('button',{class:'btn',onclick:()=>ov.remove()},'Đóng'))));
  document.body.append(ov);ov.querySelector('.btn').focus()}
-const api=(n,...a)=>window.pywebview&&pywebview.api&&pywebview.api[n]?pywebview.api[n](...a):Promise.resolve(null);
+const IS_TAURI=!!(window.__TAURI__&&window.__TAURI__.core);
+const api=(n,...a)=>IS_TAURI?window.__TAURI__.core.invoke('api_call',{name:n,args:a}):window.pywebview&&pywebview.api&&pywebview.api[n]?pywebview.api[n](...a):Promise.resolve(null);
 const DEF_SB=()=>[
  {id:1,type:'clock_analog',w:2,h:2,label:'Đồng hồ kim'},
  {id:2,type:'calendar',w:2,h:2,label:'Lịch'},
@@ -698,9 +701,9 @@ const DEF_SB=()=>[
 ];
 const DEF_SBP=()=>[{id:1,name:'Trang 1',items:DEF_SB()}];
 const DEF={acc:'#0078d4',bg1:'#202020',bg2:'#202020',ib1:'#111111',ib2:'#111111',isl:false,fx:true,ram:false,hk:'ctrl+shift+i',font:''};
-const DEF2={pt:{focus:2700,short:300,long:900},nt:true,pomo:{m:'focus',run:false,end:0,left:2700,total:2700,done:0,fin:0,was:''},pomoHistory:[],mood:{n:'Đang suy nghĩ...',t:'',e:'💭',c:false,show:true},gp:{note:true,clock:true,music:true,pomo:true,quote:true},bgi:{on:false,dim:50,sc:'#000000',d:true,m:'',t:'',b:'',a:''},presets:[],sm:30,sp:false,lnk:'',hks:{},hkv:null,ap:false,stats:{},task:null,gk:true,gh:{on:true,delay:3,open:'hover'},eye:{on:true,interval:20,duration:20},gs:'island',sb:DEF_SB(),sbp:DEF_SBP(),sbp_idx:0};
-let S={notes:[],seen:false,tour:false,...DEF,pt:{...DEF2.pt},nt:true,pomo:{...DEF2.pomo},mood:{...DEF2.mood},gp:{...DEF2.gp},bgi:{...DEF2.bgi},presets:[],sm:30,sp:false,lnk:'',hks:{},hkv:null,ap:false,stats:{},task:null,pq:[{k:[null],s:0}],pa:false,ro:{fx:false,gpu:false,rp:false,low:false},gs:'island',sb:DEF_SB(),sbp:DEF_SBP(),sbp_idx:0},cur=null,ed=false,isIsland=false;
-const KEYS=['notes','acc','bg1','bg2','ib1','ib2','isl','fx','seen','tour','pt','nt','pomo','hk','font','mood','gp','presets','sm','sp','lnk','hks','hkv','ap','amb','stats','task','pq','pa','ram','ro','ra','bgi','gh','gk','gs','sb','sbp','sbp_idx'];
+const DEF2={pt:{focus:2700,short:300,long:900},nt:true,bgPomo:true,pomo:{m:'focus',run:false,end:0,left:2700,total:2700,done:0,fin:0,was:''},pomoHistory:[],mood:{n:'Đang suy nghĩ...',t:'',e:'💭',c:false,show:true},gp:{note:true,clock:true,music:true,pomo:true,quote:true},bgi:{on:false,dim:50,sc:'#000000',d:true,m:'',t:'',b:'',a:''},presets:[],sm:30,sp:false,lnk:'',hks:{},hkv:null,ap:false,stats:{},task:null,gk:true,gh:{on:true,delay:3,open:'hover'},eye:{on:true,interval:20,duration:20},gs:'island',sb:DEF_SB(),sbp:DEF_SBP(),sbp_idx:0};
+let S={notes:[],seen:false,tour:false,...DEF,pt:{...DEF2.pt},nt:true,bgPomo:true,pomo:{...DEF2.pomo},mood:{...DEF2.mood},gp:{...DEF2.gp},bgi:{...DEF2.bgi},presets:[],sm:30,sp:false,lnk:'',hks:{},hkv:null,ap:false,stats:{},task:null,pq:[{k:[null],s:0}],pa:false,ro:{fx:false,gpu:false,rp:false,low:false},gs:'island',sb:DEF_SB(),sbp:DEF_SBP(),sbp_idx:0},cur=null,ed=false,isIsland=false;
+const KEYS=['notes','acc','bg1','bg2','ib1','ib2','isl','fx','seen','tour','pt','nt','bgPomo','pomo','hk','font','mood','gp','presets','sm','sp','lnk','hks','hkv','ap','amb','stats','task','pq','pa','ram','ro','ra','bgi','gh','gk','gs','sb','sbp','sbp_idx','eye'];
 const mig=o=>{if(o.seen===true&&o.tour===undefined)o.tour=true; /* máy đã dùng trước bản có tour: không tự hiện lại */if(o.bg&&!o.bg1)o.bg1=o.bg2=o.bg;if(o.hk&&typeof o.hk==='string'){const parts=o.hk.toLowerCase().split('+');let mod=0,vk=0;for(const p of parts){if(p==='ctrl'||p==='control')mod|=2;else if(p==='shift')mod|=4;else if(p==='alt')mod|=1;else if(p==='win'||p==='windows')mod|=8;else if(p.length===1)vk=p.toUpperCase().charCodeAt(0);else if(p.startsWith('f'))vk=0x70+parseInt(p.slice(1))-1}o.hk={mod,vk}}
 /* Tối ưu RAM: công tắc tổng (ram) + từng mục con (ro). State cũ chưa có ro -> theo công tắc tổng. */
 const rm=!!o.ram,rr=o.ro&&typeof o.ro==='object'?o.ro:null,ro=rr?{fx:!!rr.fx,gpu:!!rr.gpu,rp:!!rr.rp,low:!!rr.low}:{fx:rm,gpu:rm,rp:rm,low:rm};
@@ -945,16 +948,17 @@ const AUD={};let apaused=false;
 const aud=k=>{if(!AUD[k]){const el=new Audio(A[k].f);el.loop=true;el.preload='auto';el.onerror=()=>{if(A[k].on)toast('Không mở được sound effect','Thiếu file '+A[k].f+' trong thư mục ui')};AUD[k]=el}return AUD[k]};
 const playEl=el=>{const p=el.play();p&&p.catch(()=>{})};
 function apply(k){const a=A[k];S.amb=S.amb||{};S.amb[k]={on:!!a.on,v:a.v};later();
+if(IS_TAURI){api('amb_set',k,!!a.on,Math.min(100,Math.max(0,+a.v||0)));return}
 if(a.on){const el=aud(k);el.volume=Math.min(1,Math.max(0,a.v/100));if(!apaused&&el.paused)playEl(el)}
 else if(AUD[k]){const el=AUD[k];el.onerror=null;el.pause();el.removeAttribute('src');el.load();delete AUD[k]} /* tắt thì bỏ hẳn phần đã nạp, bật lại mới nạp lại */}
 /* đang tạm dừng bằng phím tắt mà người dùng bật/chỉnh thêm -> chạy lại tất cả */
-function ambResume(){if(!apaused)return;apaused=false;Object.keys(A).forEach(x=>{if(A[x].on)playEl(aud(x))})}
+function ambResume(){if(!apaused)return;apaused=false;if(IS_TAURI){api('amb_pause',false);return}Object.keys(A).forEach(x=>{if(A[x].on)playEl(aud(x))})}
 /* "Tự động dừng nhạc đang phát khi bật sound effect": chỉ tạm dừng khi nhạc ngoài đang phát */
 async function autoPause(){if(!S.ap)return;try{const m=await api('media');if(m&&m.title&&m.playing)api('key','play')}catch(e){}}
 /* phím tắt: tạm dừng / tiếp tục các sound effect đang bật (công tắc vẫn giữ nguyên) */
 window.ambToggle=()=>{const on=Object.keys(A).filter(k=>A[k].on);
 if(!on.length){toast('Chưa bật sound effect nào','Hãy bật ít nhất một sound effect ở trang Âm nhạc');return}
-apaused=!apaused;on.forEach(k=>{const el=aud(k);if(apaused)el.pause();else playEl(el)});if(!apaused)autoPause();
+apaused=!apaused;if(IS_TAURI)api('amb_pause',apaused);else on.forEach(k=>{const el=aud(k);if(apaused)el.pause();else playEl(el)});if(!apaused)autoPause();
 toast(apaused?'Đã tạm dừng sound effect':'Đã tiếp tục sound effect','Bấm lại phím tắt để '+(apaused?'chạy tiếp':'tạm dừng'))};
 function buildAmb(){$('#amb').append(...Object.keys(A).map(k=>{const a=A[k],sw=h('input',{type:'checkbox',class:'sw'}),r=h('input',{type:'range',min:0,max:100,value:a.v}),pt=h('span',{class:'pct'}),pc=()=>r.style.setProperty('--v',r.value+'%'),upd=()=>{r.disabled=!a.on;sw.checked=!!a.on;pc();pt.textContent=a.on?r.value+'%':'';r.title=a.on?'Âm lượng':'Bật công tắc để chỉnh âm lượng'};pc();upd();
 a.ui=()=>{r.value=a.v;upd()};
@@ -964,14 +968,14 @@ return h('div',{class:'row'},h('span',{class:'em'},a.e),h('div',0,h('b',0,a.n)),
 const AN={city:'Đô thị',typing:'Gõ phím',fire:'Lửa trại',wind:'Gió',rain:'Mưa',lofi:'Lofi'},SL={phase:0,end:0,fin:0,fade:30,w:null,iv:0,pause:false};
 function slStop(){if(SL.w){SL.w.terminate();SL.w=null}clearInterval(SL.iv);SL.phase=0;SL.end=SL.fin=0;slPaint()}
 /* người dùng chỉnh âm thanh giữa lúc đang nhỏ dần -> hủy việc tắt dần */
-function slBreak(){if(SL.phase!==2)return;slStop();Object.keys(A).forEach(k=>{if(A[k].on)aud(k).volume=A[k].v/100});MA.volume=MP.vol/100;toast('Đã hủy tắt dần','Bạn vừa chỉnh sound effect')}
+function slBreak(){if(SL.phase!==2)return;slStop();if(IS_TAURI)api('amb_fade',1);else{Object.keys(A).forEach(k=>{if(A[k].on)aud(k).volume=A[k].v/100});MA.volume=MP.vol/100}toast('Đã hủy tắt dần','Bạn vừa chỉnh sound effect')}
 function slPaint(){const el=$('#slS'),b=$('#slB');if(!el)return;const now=Date.now();
 el.textContent=SL.phase===1?`Còn ${fmt(Math.max(0,Math.ceil((SL.end-now)/1000)))} nữa âm thanh sẽ nhỏ dần rồi tắt`:SL.phase===2?`Đang nhỏ dần... còn ${Math.max(0,Math.ceil((SL.fin-now)/1000))} giây`:'Chưa đặt hẹn giờ';
 b.replaceChildren(ico(SL.phase?'\uE711':'\uE768'),SL.phase?'Hủy hẹn giờ':'Bắt đầu')}
 function slTick(){const now=Date.now();
 if(SL.phase===1&&now>=SL.end)SL.phase=2;
-if(SL.phase===2){const f=Math.max(0,(SL.fin-now)/(SL.fade*1000));Object.keys(A).forEach(k=>{if(A[k].on)aud(k).volume=Math.min(1,A[k].v/100*f)});if(!MA.paused)MA.volume=Math.min(1,MP.vol/100*f)}
-if(SL.phase===2&&now>=SL.fin){const ps=SL.pause;slStop();MA.pause();MA.volume=MP.vol/100;Object.keys(A).forEach(k=>{if(A[k].on){A[k].on=false;apply(k);A[k].ui&&A[k].ui()}});toast('Đã tắt dần','Âm thanh đã tắt theo hẹn giờ');
+if(SL.phase===2){const f=Math.max(0,(SL.fin-now)/(SL.fade*1000));if(IS_TAURI)api('amb_fade',f);else{Object.keys(A).forEach(k=>{if(A[k].on)aud(k).volume=Math.min(1,A[k].v/100*f)});if(!MA.paused)MA.volume=Math.min(1,MP.vol/100*f)}}
+if(SL.phase===2&&now>=SL.fin){const ps=SL.pause;slStop();if(IS_TAURI)api('amb_fade',1);MA.pause();MA.volume=MP.vol/100;Object.keys(A).forEach(k=>{if(A[k].on){A[k].on=false;apply(k);A[k].ui&&A[k].ui()}});toast('Đã tắt dần','Âm thanh đã tắt theo hẹn giờ');
 if(ps)api('media').then(m=>{if(m&&m.playing)api('key','play')});return}
 slPaint()}
 /* nhịp đếm chạy trong Web Worker để không bị Windows làm chậm khi cửa sổ thu nhỏ */
@@ -992,7 +996,7 @@ if(S.presets.length>=20){note('#prS','Đã đủ 20 preset','Hãy xóa bớt tr�
 const v={};act.forEach(k=>v[k]=A[k].v);const nm=($('#prN').value.replace(/[\r\n]+/g,' ').trim()||act.map(k=>`${AN[k]} ${A[k].v}%`).join(' + ')).slice(0,40);
 S.presets.push({id:Date.now(),name:nm,v});$('#prN').value='';save();prRender();note('#prS','Đã lưu preset',nm)};prRender()}
 /* Trình phát nhạc: thả file/thư mục hoặc bấm chọn -> danh sách; playlist; kéo để đổi thứ tự. Chỉ lưu đường dẫn file (không nạp file vào bộ nhớ), nhạc được đọc dần từng đoạn nhỏ. */
-const MPMAX=500,MA=new Audio(),MP={ls:[{id:1,n:'Hàng chờ',t:[]}],sel:1,pl:null,i:-1,vol:80,rp:0,sh:false,oo:{},bad:new Set(),err:0,dg:null,drag:0,loading:true};let MT='pl',mpT=0;
+const MPMAX=500,MA=IS_TAURI?(()=>{const m={paused:true,duration:0,_pos:0,_vol:.8,_muted:false,_loop:false,src:'',play(){if(!this._has)return Promise.resolve();this.paused=false;api('mp_cmd','resume');this.onplay&&this.onplay();return Promise.resolve()},pause(){this.paused=true;api('mp_cmd','pause');this.onpause&&this.onpause()},_playPath(p,id,i){this._has=true;this._pos=0;this.duration=0;this.paused=false;api('mp_cmd','play',p,MP.vol,!!MP.rp&&(MP.rp===2),id,i);this.onplay&&this.onplay();this.onplaying&&this.onplaying()}};Object.defineProperties(m,{currentTime:{get:()=>m._pos,set:v=>{m._pos=+v||0;api('mp_cmd','seek',m._pos)}},volume:{get:()=>m._vol,set:v=>{m._vol=+v||0;api('mp_cmd','vol',Math.round(m._vol*100))}},muted:{get:()=>m._muted,set:v=>{m._muted=!!v;api('mp_cmd','mute',m._muted)}},loop:{get:()=>m._loop,set:v=>{m._loop=!!v;api('mp_cmd','loop',m._loop)}}});return m})():new Audio(),MP={ls:[{id:1,n:'Hàng chờ',t:[]}],sel:1,pl:null,i:-1,vol:80,rp:0,sh:false,oo:{},bad:new Set(),err:0,dg:null,drag:0,loading:true};let MT='pl',mpT=0;
 const mpL=id=>MP.ls.find(l=>l.id===id),mpName=p=>p.split(/[\\/]/).pop().replace(/\.[^.]+$/,''),mpVis=()=>MT==='pl'&&$('#p-music').classList.contains('on');
 const mpUrl=p=>{const u=encodeURI(p.replace(/\\/g,'/')).replace(/[#?]/g,c=>'%'+c.charCodeAt(0).toString(16));return(u.startsWith('//')?'file:':'file:///')+u};
 /* Ngẫu nhiên = xáo danh sách một lần rồi phát từ trên xuống; bật lại mới xáo lại. Thứ tự gốc giữ ở MP.oo để trả lại khi tắt. */
@@ -1007,7 +1011,7 @@ function mpPaint(){const l=mpL(MP.pl),p=l&&l.t[MP.i];$('#mpTt').textContent=p?mp
 function mpMode(){const r=$('#mpRp'),s=$('#mpSh');r.classList.toggle('pri',MP.rp>0);r.firstChild.textContent=MP.rp===2?'\uE8ED':'\uE8EE';r.title=['Lặp: tắt','Lặp cả danh sách','Lặp một bài'][MP.rp];s.classList.toggle('pri',MP.sh);s.title=MP.sh?'Ngẫu nhiên: bật':'Ngẫu nhiên: tắt'}
 /* đổi dấu "đang phát" ngay trên các dòng đã có; dựng lại cả danh sách mỗi lần đổi bài là nguyên nhân làm danh sách nhảy */
 function mpMark(){const l=mpL(MP.sel);$$('#mpR .mpr').forEach(r=>{const on=MP.pl===l.id&&+r.dataset.i===MP.i;r.classList.toggle('on',on);r.firstChild.textContent=on?'\uE767':'\uE700';if(on)r.scrollIntoView({block:'nearest'})})}
-function mpPlay(id,i){const l=mpL(id),p=l&&l.t[i];if(!p)return;MP.pl=id;MP.i=i;MA.src=mpUrl(p);MA.loop=MP.rp===2;MA.volume=MP.vol/100;playEl(MA);mpPaint();mpMark();mpNow()}
+function mpPlay(id,i){const l=mpL(id),p=l&&l.t[i];if(!p)return;MP.pl=id;MP.i=i;if(IS_TAURI){MA._playPath(p,id,i);mpPaint();mpMark();mpNow();return}MA.src=mpUrl(p);MA.loop=MP.rp===2;MA.volume=MP.vol/100;playEl(MA);mpPaint();mpMark();mpNow()}
 function mpNext(){const l=mpL(MP.pl);if(!l||!l.t.length)return;mpPlay(l.id,(MP.i+1)%l.t.length)}
 function mpPrev(){const l=mpL(MP.pl);if(!l)return;if(MA.currentTime>3){MA.currentTime=0;return}mpPlay(l.id,(MP.i-1+l.t.length)%l.t.length)}
 function mpToggle(){if(MP.pl===null){const l=mpL(MP.sel);if(l&&l.t.length)mpPlay(l.id,0);return}MA.paused?playEl(MA):MA.pause()}
@@ -1093,7 +1097,19 @@ if(Array.isArray(d.ls))MP.ls=d.ls.filter(l=>l&&typeof l.n==='string'&&Array.isAr
 if(!mpL(1))MP.ls.unshift({id:1,n:'Hàng chờ',t:[]});mpL(1).n='Hàng chờ';
 if(d.oo&&typeof d.oo==='object'){MP.oo=d.oo;MP.ls.forEach(mpUnshuffle);MP.oo={}} /* đang xáo lúc đóng app: trả danh sách về thứ tự gốc đã lưu */
 MP.sel=mpL(d.sel)?d.sel:1;MP.vol=d.vol>=0&&d.vol<=100?+d.vol:80;MP.rp=0;MP.sh=false}catch(e){}
-vl.value=MP.vol;vl.style.setProperty('--v',MP.vol+'%');MA.volume=MP.vol/100;MA.loop=MP.rp===2;MP.loading=false;mpMode();mpRender()}).catch(()=>{MP.loading=false;mpRender()})}
+vl.value=MP.vol;vl.style.setProperty('--v',MP.vol+'%');MA.volume=MP.vol/100;MA.loop=MP.rp===2;MP.loading=false;mpMode();mpRender()}).catch(()=>{MP.loading=false;mpRender()});
+if(IS_TAURI){
+ const syncAudio=async()=>{try{const st=await api('audio_state');if(!st)return;
+  if(st.amb){apaused=!!st.amb_paused;Object.keys(A).forEach(k=>{if(st.amb[k]){const v=st.amb[k];if(A[k].on!==!!v.on||A[k].v!==+v.v){A[k].on=!!v.on;A[k].v=+v.v;A[k].ui&&A[k].ui()}}})}
+  const m=st.mp;if(!m)return;
+  if(m.pl!=null&&m.idx>=0&&(MP.pl!==m.pl||MP.i!==m.idx)){MP.pl=m.pl;MP.i=m.idx;MA._has=true;mpMark()}
+  MA._pos=m.pos||0;MA.duration=m.dur||0;
+  if(m.error){api('mp_cmd','clear_ended');MA.onerror&&MA.onerror();return}
+  if(m.ended){api('mp_cmd','clear_ended');MA.paused=true;MA.onended&&MA.onended();return}
+  if(MA._has&&MA.paused===!!m.playing){MA.paused=!m.playing;mpPaint();mpNow()}
+  mpTime()}catch(e){}};
+ syncAudio();setInterval(()=>{if(!document.hidden)syncAudio()},300);
+}}
 /* Pomodoro */
 const PM={focus:[2700,'Focus'],short:[300,'Nghỉ ngắn']};let pm='focus',left=2700,tot=2700,endAt=0,run=false,done=0,pi,wk=null,cr=0,chain=false,pl0='',pb0='';
 let pmm='down',untilStr=''; /* chế độ Pomodoro: down = đếm ngược, until = hẹn đến giờ, up = bấm giờ */
@@ -1920,7 +1936,7 @@ const roTog=open=>{const l=$('#roList');$('#roBtn').setAttribute('aria-expanded'
 $('#roBtn').onclick=()=>roTog($('#roList').hidden);
 for(const k in ROE)ROE[k].onchange=async()=>{const el=ROE[k];if(el.checked&&ROWARN[k]&&!await sure(...ROWARN[k])){el.checked=false;return}
  S.ro[k]=el.checked;roFx();theme();roUi();save();if(k!=='fx')note(el,'Cần mở lại Focus Wind','Mục này chỉ có tác dụng sau khi mở lại app','info')};
-const sync=window.sync=async()=>{ca.value=S.acc;sFt.value=S.font||'';sI.checked=S.isl;sR.checked=!!S.ram;roUi();sN.checked=S.nt;ghUi();P.forEach(p=>p());bgUi();window.gSync();$('#lnkSub').textContent=S.lnk?'Lần trước lưu tại: '+S.lnk:'Chọn nơi lưu shortcut Focus Wind (ví dụ màn hình nền)';api('autostart_get').then(v=>{sW.checked=!!v});api('update_auto_get').then(v=>{sU.checked=v!==false});window.hkSync&&await window.hkSync();taskPaint();statPaint();
+const sync=window.sync=async()=>{ca.value=S.acc;sFt.value=S.font||'';sI.checked=S.isl;sR.checked=!!S.ram;roUi();sN.checked=S.nt;if($('#sBgPomo'))$('#sBgPomo').checked=S.bgPomo!==false;ghUi();P.forEach(p=>p());bgUi();window.gSync();$('#lnkSub').textContent=S.lnk?'Lần trước lưu tại: '+S.lnk:'Chọn nơi lưu shortcut Focus Wind (ví dụ màn hình nền)';api('autostart_get').then(v=>{sW.checked=!!v});api('update_auto_get').then(v=>{sU.checked=v!==false});window.hkSync&&await window.hkSync();taskPaint();statPaint();
   const E=S.eye||{on:true,interval:20,duration:20};
   $('#eOn').checked=E.on;$('#eInt').value=E.interval;$('#eDur').value=E.duration;
   $('#eRow').style.display=$('#eRow2').style.display=E.on?'':'none';
@@ -1943,6 +1959,7 @@ const ghSet=()=>{let d=parseInt(sGhD.value,10);if(isNaN(d))d=+(S.gh&&S.gh.delay)
 sGk.onchange=()=>{S.gk=sGk.checked;save()};
 sGh.onchange=ghSet;sGhOpen.onchange=ghSet;sGhD.oninput=()=>{sGhD.value=sGhD.value.replace(/\D/g,'').slice(0,2)};sGhD.onchange=ghSet;sGhD.onkeydown=e=>{if(e.key==='Enter')sGhD.blur()};
 sN.onchange=()=>{S.nt=sN.checked;save();if(S.nt)api('notify','Focus Wind','Đã bật thông báo Windows khi hết giờ.')};
+if($('#sBgPomo'))$('#sBgPomo').onchange=()=>{S.bgPomo=$('#sBgPomo').checked;save()};
 $('#eOn').onchange=()=>{S.eye={...S.eye,on:$('#eOn').checked};$('#eRow').style.display=$('#eRow2').style.display=$('#eOn').checked?'':'none';save()};
 /* ô số: chỉ nhận chữ số, tự đưa về khoảng cho phép khi gõ xong (Enter hoặc bấm ra ngoài) */
 const eNum=(id,lo,hi,key,def)=>{const el=$(id);el.oninput=()=>{el.value=el.value.replace(/\D/g,'').slice(0,3)};const ok=()=>{const E=S.eye||{};let v=parseInt(el.value,10);if(isNaN(v))v=E[key]||def;v=Math.max(lo,Math.min(hi,v));el.value=v;if(v!==E[key]){S.eye={...E,[key]:v};save()}};el.onchange=ok;el.onblur=ok;el.onkeydown=e=>{if(e.key==='Enter')el.blur()}};
@@ -2009,14 +2026,19 @@ const ISL_VIEW=location.hash.slice(1)==='island';
 if(!ISL_VIEW){buildAmb();musicInit();mpInit();buildPal();palMark();paintMedia(null);bgInit()}
 if(!S.seen){S.seen=true;save()}
 if(!ISL_VIEW){cur=S.notes[0]&&S.notes[0].id;renderList(true);renderNote();PM.focus[0]=S.pt.focus;PM.short[0]=S.pt.short;
- pmm=(S.pomo&&S.pomo.mode)||'down';untilStr=(S.pomo&&S.pomo.until)||'';
- if(pmm==='up'){run=false;pm='focus';tot=0;left=0}
+ const sp=S.pomo||{};pmm=sp.mode||'down';untilStr=sp.until||'';pm=sp.m||'focus';done=sp.done||0;
+ if(sp.run&&((pmm==='up'&&sp.end)||(pmm!=='up'&&sp.end>Date.now()))){
+  endAt=sp.end;tot=pmm==='up'?0:(sp.total||dur(pm));
+  left=pmm==='up'?Math.max(0,Math.floor((Date.now()-endAt)/1000)):Math.max(1,Math.ceil((endAt-Date.now())/1000));
+  run=true;startTick();
+ }else if(pmm==='up'){run=false;pm='focus';tot=0;left=0}
  else if(pmm==='until'){run=false;pm='focus';const t=untilTarget();tot=left=t?Math.max(1,Math.ceil((t.ts-Date.now())/1000)):0}
  else tot=left=dur('focus');
- labels();modeUi();pdraw();psave({fin:0,was:''});renderPomoHistory();moodInit();nav('notes')}}
+ labels();modeUi();pdraw();if(!run)psave({fin:0,was:''});renderPomoHistory();moodInit();nav('notes');
+ if(IS_TAURI)api('pending_action').then(a=>{if(!a)return;if(a==='pomo_toggle')window.pomoToggle&&pomoToggle();else if(a==='pomo_skip')window.pomoSkip&&pomoSkip();else if(a==='pomo_reset')window.pomoReset&&pomoReset();else if(a==='note_add')window.noteAdd&&noteAdd();else if(a==='amb_toggle')window.ambToggle&&ambToggle();else if(a==='nav_pomo')nav('pomo');else if(a==='nav_widget')nav('widget')})}}
 let started=false;const MODE=location.hash.slice(1);
 async function init(){if(started)return;started=true;const m=MODE||await api('mode');try{const loaded=mig(JSON.parse(await api('load')||'{}'));Object.assign(S,loaded);pomoHistory=loaded.pomoHistory||[]}catch(e){}isIsland=m==='island';theme();if(isIsland){document.body.classList.add('isl');island()}else main();
  const bt=$('#boot');if(bt){bt.classList.add('off');setTimeout(()=>bt.remove(),260)}
  if(!isIsland&&!S.tour)setTimeout(()=>window.tourStart(),650)}
-window.addEventListener('pywebviewready',init);setTimeout(()=>{if(!window.pywebview)init()},2500);
+if(window.__TAURI__)init();else{window.addEventListener('pywebviewready',init);setTimeout(()=>{if(!window.pywebview)init()},2500);}
 </script></html>

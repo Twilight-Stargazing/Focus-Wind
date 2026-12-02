@@ -1,104 +1,90 @@
 # Bản đồ dự án Focus Wind (đọc file này trước, đừng quét cả thư mục)
 
-App desktop Windows: **Python 3 + pywebview (WebView2), chạy offline**. Không framework, không bundler, không test, không git.
-Toàn bộ code thật nằm trong **2 file**: `main.py` (backend) và `ui/index.html` (frontend).
-Số dòng dưới đây rà lại ngày 01/12/2026 (khay hệ thống, Pomodoro 3 chế độ, tour 5 bước).
+App desktop Windows: **Tauri v2 (Rust) + WebView2, chạy offline**. Không bundler JS, không framework frontend; toàn bộ backend Rust gom trong 1 file (`src-tauri/src/main.rs`) và toàn bộ UI nằm trong 1 file (`ui/index.html`).
+Cập nhật ngày 02/12/2026 (bản **2.0.0** — chuyển hoàn toàn từ Python/pywebview sang Tauri v2 + Rust).
 
 ## Bảng file
 
 | Đường dẫn | Loại | Vai trò |
 |---|---|---|
-| `main.py` (~3.812 dòng, 168 KB) | **Hệ thống / backend** | Toàn bộ logic Python: Win32, 3 process, IPC, khay hệ thống, Glint, phím tắt, media, update, API cho JS |
-| `ui/index.html` (~2.022 dòng, 253 KB) | **UI (duy nhất)** | CSS + HTML + JS của cửa sổ chính lẫn Glint; 2 chế độ chia bằng `#isl` / `#app` |
-| `ui/sounds/*.mp3` (6 file, ~13 MB) | Tài nguyên | Sound effect: city, fire, lofi, rain, typing, wind |
-| `icon.ico` (183 KB) | Tài nguyên | Icon app, taskbar, cả `<img src="../icon.ico">` trong HTML |
-| `version.py` | **Hệ thống** | `APP_VERSION` = `1.4.0` (nguồn duy nhất của số phiên bản) + `UPDATE_URL` (latest.json trên GitHub) |
-| `FocusWind.spec` | Build | PyInstaller onedir, gom `ui/` + `icon.ico` |
-| `build.bat` | Build | venv → pip install → pyinstaller → `--shortcuts` → Inno Setup; lấy version từ `version.py` |
-| `installer.iss` | Build | Bộ cài Inno Setup (nhận `/DAppVersion` từ build.bat) |
-| `dist/FocusWind/FocusWind.exe` + `dist/FocusWind/_internal/` | **Sản phẩm build** | Không sửa, không đọc |
-| `dist/FocusWind-Setup.exe` (~26 MB) | Sản phẩm build | Bộ cài |
-| `build/FocusWind/*` | Rác PyInstaller | Không đọc |
-| `.venv/` (hàng nghìn file) | Môi trường | **Không đọc**, chỉ dùng để chạy/build |
-| `__pycache__/` | Rác | Không đọc |
+| `src-tauri/src/main.rs` (~3.810 dòng) | **Backend Rust (duy nhất)** | Toàn bộ lõi: dữ liệu JSON, âm thanh `rodio`, Windows Media Session, Glint Win32, phím tắt toàn cục, khay hệ thống, hủy/tạo WebView2, Pomodoro ngầm, autostart, cập nhật |
+| `src-tauri/Cargo.toml` | Cấu hình Rust | Khai báo crate (`tauri` v2, `rodio`, `windows`, `reqwest`, `sha2`, `rfd`, `walkdir`) và profile release (`opt-level = "s"`, `lto = "thin"`, `strip = true`) |
+| `src-tauri/.cargo/config.toml` | Cấu hình Cargo | Đặt `jobs = 2` để tránh tràn bộ nhớ ảo Windows (`os error 1455`) khi biên dịch |
+| `src-tauri/tauri.conf.json` | Cấu hình Tauri | `frontendDist: "../ui"`, `withGlobalTauri: true`, cửa sổ `main`, đóng gói `sounds/*.mp3` |
+| `src-tauri/capabilities/default.json` | Phân quyền Tauri v2 | Quyền `core:default`, `notification:default` cho cửa sổ `main` và `glint` |
+| `src-tauri/build.rs` | Build Tauri | `tauri_build::build()` |
+| `src-tauri/icons/icon.ico` | Tài nguyên | Icon exe & khay hệ thống |
+| `ui/index.html` (~2.044 dòng) | **UI (duy nhất)** | HTML + CSS + JS của cửa sổ chính (`#app`) và Glint (`#isl`), nối `api(...)` sang `window.__TAURI__.core.invoke('api_call', ...)` |
+| `ui/icon.ico` | Tài nguyên | Icon hiển thị trong giao diện (`<img src="icon.ico">`) |
+| `sounds/*.mp3` (6 file, ~13,8 MB) | Tài nguyên | Sound effect nền: `city`, `fire`, `lofi`, `rain`, `typing`, `wind` (do `rodio` phát trực tiếp từ đĩa) |
+| `build.bat` | Build | Đọc version từ `src-tauri/Cargo.toml` → `cargo build --release` → gom `dist/FocusWind/` → Inno Setup ra `dist/FocusWind-Setup.exe` |
+| `installer.iss` | Build | Bộ cài Inno Setup (cùng `AppId` với bản 1.5.0 để nâng cấp không mất dữ liệu; startup dùng cờ `--tray`) |
+| `latest.json` | Phát hành | Thông tin bản mới nhất (`version`, `url`, `notes`, `sha256`) |
+| `.gitignore` | Git | Bỏ qua `src-tauri/target/`, `dist/`, `build/`, `*.log`, `*.tmp` |
+| `src-tauri/target/` | **Rác biên dịch** | Không đọc, không commit |
+| `dist/FocusWind/` + `dist/FocusWind-Setup.exe` | **Sản phẩm build** | Không sửa, không đọc, không commit |
 
-## `main.py` — bản đồ theo vùng dòng
+## `src-tauri/src/main.rs` — bản đồ theo vùng dòng
 
 | Dòng | Nội dung |
 |---|---|
-| 1–150 | Import, cờ WebView2, `_low_ram` + cấu hình **Tối ưu RAM** đọc từ `state.json` trước khi tạo cửa sổ, `_open_arg`/`OPEN_ACT` (`--open`), đường dẫn `DATA`/`STATE`/`LOG`/`MP_FILE`/`MP_NOW_FILE`, DLL user32/gdi32/dwmapi/winmm/shell32/kernel32 |
-| 151–275 | Struct Win32 + khai báo `argtypes`, bảng phím tắt (`HK_ACTIONS`/`HK_IDS`/`HK_JS`/`HK_MEDIA`/`HK_VOL`), `STATE_KEYS` (key hợp lệ của state.json) |
-| 276–477 | `log`, `safe`, `read_state`, `state_flags`, `glint_style`, `fx_on`, `glint_prefs`, helper cửa sổ (`find`, `win_save/restore`, `dwm`, `style`, `set_icon`, `paint_titlebar`, `attempt`) |
-| 478–624 | Hộp thoại chọn file/lưu file bằng Win32 API (`ask_save_path`, `ask_open_paths`, `mp_expand`) |
-| 625–799 | Shortcut Desktop/Start Menu, khởi động cùng Windows, bật/tắt Glint (`launch_target`, `autostart_*`, `create_lnk`, `make_shortcuts`, `set_glint_state`, `toggle_island`) |
-| 800–1050 | **Phím tắt toàn cục**: parse, đăng ký, worker, phím media/âm lượng (`parse_hotkey`, `press_media`, `press_volume`, `run_hotkey`, `hotkey_apply`, `hk_suspend`, `hk_register_all`, `hotkey_worker`) |
-| 1051–1483 | **Đa tiến trình**: mutex, `spawn_argv`, IPC qua file/socket (`ipc_send`/`serve_ipc`), `app_cmd`/`glint_cmd`/`keeper_cmd`, `glint_spawn/stop`, **`stop_keeper`** (IPC quit + chờ + PID fallback), `glint_sync` (+ chặn mở lại khi `_shutting_down`), `open_app_to`, `_reclaim_keys`; kèm hằng số + struct khay (`WNDCLASSW`, `NOTIFYICONDATAW`, `WNDPROC`) ở 1072–1128 |
-| **1484–1623** | **Khay hệ thống (Win32, không thư viện ngoài)**: `_tray_create` (cửa sổ ẩn + `Shell_NotifyIconW`), `_tray_thread`/`_tray_start` (luồng riêng bơm `GetMessageW`), `_tray_wndproc` (nhấp đúp mở, chuột phải menu), `_tray_show_menu`, `_tray_show_main` (dùng `show_main_window`: mở cả khi đang thu nhỏ/ẩn), `_tray_quit_all` (đặt `_quit_requested` rồi `WM_CLOSE` cửa sổ chính), `_tray_remove`, `_quit_all` (keeper → Glint → icon khay) |
-| 1624–1691 | `watch_state`/`watch_glint_ui` (watcher dừng khi `_shutting_down`), `run_keeper` |
-| 1692–1756 | DPI, `harden` cửa sổ, toạ độ màn hình, đo thời gian idle |
-| 1757–1828 | Hàm easing + keyframe cho animation Glint (`spring`, `in_back`, `out_cubic`, `in_quad`, `io_smooth`, `kf_at`, `smoothstep`) + hằng số kích thước (`ISL_*`, `SB_W/SB_H`, `PEEK_*`) |
-| **1829–2740** | **`class Island`** — toàn bộ hành vi Glint: dock mép trên, morph, kéo, ẩn/hiện, region, peek, animation, **Thanh bên Widget** (`SB_W/SB_H` = 450×584 cho lưới 6×7) |
-| 2741–2869 | Media session (winrt): bài đang phát, điều khiển Spotify/YouTube (`window_titles`, `media_source`, `now_playing`, `media_control`) |
-| 2870–3013 | `toast` (thông báo nổi trong app) + tự cập nhật (`update_fetch`, `update_worker`, `update_notify`) |
-| **3014–3520** | **`class Api`** — cầu nối JS↔Python (`pywebview.api.*`): load/save state, ghi chú, todo, nhạc, media, ảnh nền, mood, phím tắt, cài đặt, tối ưu RAM, xuất .md, gỡ cài đặt, cập nhật, `wd_dirty`/`wd_close_ok` |
-| 3521–3661 | Watcher Glint toàn màn hình, `mem_target`/`trim_memory` (giảm RAM), kéo–thả file vào cửa sổ để thêm nhạc |
-| 3662–3812 | **Điểm vào**: `boot` (gọi `_tray_start`), `glint_start`, `boot_glint`, `make_island`, `run_glint`, `run` + `app_close` (Widget chưa lưu → hỏi; `gk` bật và không có `_quit_requested` → ẩn xuống khay; còn lại `_quit_all`), `if __name__ == "__main__"` |
-
-Tham số dòng lệnh: `--glint` (chỉ cửa sổ Glint), `--keeper` (chỉ giữ phím tắt, không nạp webview), `--open <action>` (mở app kèm chức năng), `--shortcuts` (tạo shortcut lúc build).
+| 1–117 | Import, hằng số kích thước Glint (`ISL_*`, `SB_*`, `PEEK_*`), bảng 17 phím tắt `HK_ACTIONS`, `UPDATE_URL`, `RUN_KEY_SUB` |
+| 118–280 | **1. Trạng thái & Dữ liệu**: `AppState`, `%APPDATA%\Focus Wind\` (tự copy từ `RWindUI` nếu nâng cấp từ bản cũ), `write_atomic` |
+| 281–660 | **2. Lõi âm thanh `rodio`**: `AudioEngine` (6 kênh sound effect lặp vô hạn + trình phát nhạc offline, seek, fade), `mp_pick`, `mp_expand` |
+| 661–978 | **3. Windows Media Session**: bắt bài đang phát & điều khiển Spotify/YouTube/trình duyệt (`now_playing_external`, `media_control_external`, `press_media`, `press_volume`, `step_track_headless`) |
+| 979–2352 | **4. Glint & Thanh bên Widget 6×7**: `GlintCtrl`, `harden_glint_hwnd`, `build_region` / `clip_children`, animation morph/dock/undock/collapse/reveal, kéo–thả `glint_drag_start`, tự ẩn khi fullscreen (`is_fullscreen_other`), `start_glint_watcher` |
+| 2353–2576 | **5. Phím tắt toàn cục**: `RegisterHotKey`, vòng lặp `GetMessageW`, `dispatch_hotkey`, `start_hotkey_thread` |
+| 2577–2655 | **6. Khay hệ thống & WebView2**: nhớ vị trí/cỡ cửa sổ (`win.json`), `show_or_recreate_main` (tạo lại WebView2 khi mở từ khay), `quit_all` |
+| 2656–2919 | **7. Hệ thống**: Autostart Registry (`--tray`), tạo shortcut `.lnk`, tự kiểm tra & tải cập nhật `latest.json` (`UPD_JS`, `update_install`), `uninstall_app` |
+| 2920–3032 | **8. Luồng nền**: `start_bg_worker` chạy Pomodoro & nhắc nghỉ mắt 20-20-20 khi WebView2 cửa sổ chính đang đóng xuống khay (theo cài đặt `bgPomo`) |
+| 3033–3058 | **9. Win32 helper**: tô màu thanh tiêu đề Windows 11 (`DwmSetWindowAttribute`) |
+| 3059–3142 | **10. Nghiệp vụ**: `bg_pick`, `bg_save`, `export_notes` (xuất `.md` qua `rfd`) |
+| 3143–3682 | **11. Cầu nối `api_call`**: `#[tauri::command] async fn api_call(...)` xử lý toàn bộ lệnh từ JS |
+| 3683–3810 | **12. Điểm vào**: `main()`, `single-instance` (`--open`), menu khay, `DragDrop` thêm nhạc, `CloseRequested` (hủy WebView2 khi `gk` bật), `RunEvent::ExitRequested` |
 
 ## `ui/index.html` — bản đồ theo vùng dòng
 
 | Dòng | Nội dung |
 |---|---|
-| 2–531 | `<style>`: biến CSS (màu, font), layout, dark/light, animation, CSS riêng của Glint và **Thanh bên Widget** (lưới 6 cột × 7 hàng) |
-| 532–542 | Khung app + sidebar 6 mục: Ghi chú, Âm nhạc, Pomodoro, Tâm trạng, Glint, Cài đặt |
-| 543–546 | Trang Ghi chú (danh sách + editor + tìm + xuất .md); gợi ý danh sách trống / tìm không thấy nằm ở JS dòng 916 |
-| 547–563 | Trang Âm nhạc (Trình phát / Hiệu ứng / preset / hẹn giờ tắt dần) |
-| 564–581 | Trang Pomodoro: 3 chế độ (`down`/`until`/`up`), ô giờ hẹn + cảnh báo vàng `#pUntilWarn`, hàng đợi việc, lịch sử, thống kê |
-| 582–588 | Trang Tâm trạng (tên + emoji + dòng chữ chạy trên Glint) |
-| 589–606 | Trang Glint (bật/tắt, kiểu Viên thuốc / Thanh bên, tự thu gọn, trang hiển thị); công tắc `#sGk` = “Thu nhỏ xuống khay khi bấm X” |
-| 607–610 | Trang Widget (lưới 6×7, nhiều trang, Lưu / Hoàn nguyên / Đặt lại) |
-| 611–658 | Trang Cài đặt (Giao diện / Thông báo / Hiệu năng / Hệ thống / Phím tắt / Giới thiệu); nút “Xem lại hướng dẫn” chạy lại tour |
-| 659–662 | `#hz` (vùng rê mép trái), DOM của Glint (`#isl`), toast dùng chung (`#ts`) |
-| 663–2022 | `<script>`: state + `mig()` (704, máy cũ `seen=true` → `tour=true`), helper DOM, render lưới Widget, **Pomodoro 3 chế độ** (`untilTarget` 1120, `modeUi` 1121, `pdraw` 1114, `setPomoMode` 1130, reset Bấm giờ 1726), widget stats (`sbFocusStats` 1394), **tour 5 bước** (1977–2005), khởi động + tự chạy tour cho máy mới (2010/2020), Glint (`ctrl+alt+G`), hộp thoại Widget chưa lưu (`wdAsk`/`wdCloseAsk`) |
+| 1–532 | `<style>`: CSS biến màu/font, `body.nofx` + `@media (prefers-reduced-motion:reduce)`, layout, Glint & lưới Widget 6×7 |
+| 533–663 | Khung `#app` (6 mục sidebar) + các trang: Ghi chú, Âm nhạc, Pomodoro (3 chế độ), Tâm trạng, Glint, Widget, Cài đặt (kèm công tắc `#sBgPomo`) |
+| 664–743 | Cầu nối `IS_TAURI` + `api(n, ...a)`, `DEF`/`DEF2`/`KEYS`, `mig()`, `save()`, `later()`, `theme()` |
+| 744–935 | Ảnh nền, font Windows, điều hướng `nav()`, trình soạn & xem Markdown Ghi chú, xuất `.md` |
+| 936–1115 | Sound effect (gửi sang `rodio`: `amb_set`/`amb_pause`/`amb_fade`), hẹn giờ tắt dần, Trình phát nhạc (`MA` proxy gọi `mp_cmd` + đồng bộ `audio_state`) |
+| 1116–1325 | Pomodoro 3 chế độ (`down`/`until`/`up`), nhắc nghỉ mắt 20-20-20, hàng đợi việc, lịch sử, thống kê SVG/heatmap |
+| 1326–1607 | Thanh bên Widget 6×7, đồng bộ 2 chiều (`sbTodoSync`, `sbAmbSync`, `sbMoodSync`), `island()` |
+| 1608–2044 | Tâm trạng, Phím tắt toàn cục & trong app, Cài đặt, Tour 5 bước, `init()` (khôi phục Pomodoro đang chạy & chạy `pending_action`) |
 
-Quy ước: id ngắn kiểu `nn`, `mpPp`, `pTabs`; chuỗi UI là tiếng Việt; comment tiếng Việt.
+Tham số dòng lệnh: `--tray` (chạy ẩn ngay xuống khay khi khởi động cùng Windows), `--open <action>` (truyền lệnh vào app đang chạy qua single-instance).
 
-## Dữ liệu lúc chạy (không nằm trong repo)
+## Dữ liệu lúc chạy (`%APPDATA%\Focus Wind\`)
 
-`%APPDATA%\Focus Wind\`
-- `state.json` — **tất cả** cài đặt + ghi chú + lịch sử Pomodoro + phím tắt + mood + widget (một JSON duy nhất, ghi atomic qua `.tmp`)
-- `music.json` — playlist + vị trí bài đang phát
-- `music_now.json` — bài đang phát trong Trình phát, dùng chung giữa app chính và Glint (có hạn 2 giờ)
-- `island.log` — log lỗi (tự xoá khi > 50 KB)
+- `state.json` — toàn bộ ghi chú, cài đặt, lịch sử Pomodoro, phím tắt, tâm trạng, widget (ghi atomic qua `.tmp`, giữ nguyên schema từ bản 1.5.0)
+- `music.json` — playlist + cài đặt trình phát
+- `music_now.json` — bài đang phát dùng chung giữa cửa sổ chính và Glint
+- `background.jpg` — ảnh nền đã thu nhỏ
+- `island.json` — vị trí, trạng thái ghim/dock của Glint
+- `win.json` — vị trí, kích thước và trạng thái phóng to của cửa sổ chính
+- `update.json` — tùy chọn tự kiểm tra cập nhật (`{"auto": true/false}`)
 
-Bản cũ dùng `%APPDATA%\RWindUI\`: `main.py` tự copy sang thư mục mới lần đầu chạy.
+## Kiến trúc tiến trình & tối ưu RAM
 
-## Kiến trúc tiến trình
-
-- `FocusWind.exe` — cửa sổ chính, giữ `state.json`, chạy Pomodoro/phím tắt. Khi `gk` bật, bấm X chỉ ẩn cửa sổ: process vẫn sống và giữ một **luồng khay** (`_tray_thread`) với icon + menu “Mở Focus Wind” / “Thoát hẳn”.
-- `--glint` — cửa sổ Glint riêng (viên thuốc hoặc thanh bên), đọc state định kỳ.
-- `--keeper` — tiến trình nền giữ phím tắt khi app đóng; giao tiếp bằng IPC (`ipc_send` / `serve_ipc`).
-
-Thoát hẳn (`gk` tắt khi bấm X, hoặc menu khay): `app_close` → `_quit_all` đặt `_shutting_down` (chặn watcher mở lại Glint), `stop_keeper` (IPC quit, chờ 1,5 giây, fallback `TerminateProcess`), `glint_stop`, gỡ icon khay, rồi trả `True` để pywebview đóng nốt và process kết thúc.
+- **1 tiến trình Rust duy nhất** (`FocusWind.exe`) quản lý khay hệ thống, âm thanh (`rodio`), phím tắt toàn cục, Pomodoro chạy ngầm và các cửa sổ WebView2 (`main`, `glint`).
+- Khi bật *"Thu nhỏ xuống khay"* (`gk`) và bấm `X`: cửa sổ `main` **đóng và hủy hẳn WebView2** để giải phóng RAM; lõi Rust + nhạc + phím tắt + Glint vẫn chạy nền. Bấm mở lại từ khay sẽ tạo lại WebView2 mới và khôi phục trạng thái.
 
 ## Khi cần sửa gì thì đọc ở đâu
 
 | Việc | Đọc |
 |---|---|
-| Giao diện, CSS, chữ, bố cục | `ui/index.html` vùng `<style>` + `<section class=page>` tương ứng |
-| Hành vi Glint (dock, ẩn, morph, widget) | `main.py` `class Island` (1829–2740) + JS `island()` / `renderSbGrid()` |
-| Hàm JS gọi được từ Python | `main.py` `class Api` (3014–3520) |
-| Đóng app / khay / thoát hẳn | `main.py` 1484–1624 (`_tray_*`, `_quit_all`), `stop_keeper` (1407), `app_close` (~3787) + `_shutting_down` (1126) |
-| Chặn đóng app khi Widget chưa lưu | `main.py` `app_close` (~3787) + `Api.wd_dirty/wd_close_ok` + JS `wdCloseAsk` |
-| Lưu/đọc cài đặt, ghi chú | `read_state`/`state_flags` (~299) + `Api.load/save` |
-| Phím tắt | 800–1050 + bảng `HK_ACTIONS` (~239) + JS `hotkeysInit()` |
-| Nhạc, media ngoài | 2742–2870 + `Api.media/mp_*` + JS `musicInit()`/`mpInit()` |
-| Pomodoro, thống kê, 20-20-20 | JS 1097–1300 (3 chế độ + reset Bấm giờ ở 1726) + `Api.pomo_*` |
-| Tour lần đầu / xem lại | JS 1976–2005 + `mig()` 704 + `init()` 2020 + nút `#tourAgain` (~1719) |
-| Tối ưu RAM | `main.py` 27–75 + `Api` (`ro` flags) + HTML `data-st=perf` |
-| Build, phiên bản | `version.py`, `FocusWind.spec`, `build.bat`, `installer.iss` |
+| Giao diện, CSS, bố cục, JS | `ui/index.html` theo vùng dòng tương ứng |
+| Cầu nối lệnh JS ↔ Rust | `src-tauri/src/main.rs` hàm `api_call` (3143–3682) |
+| Âm thanh offline & sound effect | `src-tauri/src/main.rs` mục 2 (`AudioEngine`, 281–660) + `ui/index.html` (936–1115) |
+| Media ngoài (Spotify/YouTube) | `src-tauri/src/main.rs` mục 3 (661–978) |
+| Glint & Thanh bên Widget | `src-tauri/src/main.rs` mục 4 (`GlintCtrl`, 979–2352) + `ui/index.html` (1326–1607) |
+| Khay, hủy/tạo WebView2, đóng app | `src-tauri/src/main.rs` mục 6 (2577–2655) & mục 12 (3683–3810) |
+| Phím tắt toàn cục | `src-tauri/src/main.rs` mục 5 (2353–2576) + `ui/index.html` (1649–1700) |
+| Build, đóng gói bộ cài | `build.bat`, `installer.iss`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` |
 
 ## Đừng đọc (tiết kiệm token)
 
-`.venv/`, `build/`, `dist/`, `__pycache__/`, `ui/sounds/*.mp3`, `icon.ico`. Chỉ mở khi thật sự cần build/debug bản đóng gói.
+`src-tauri/target/`, `dist/`, `sounds/*.mp3`, `icon.ico`, `ui/icon.ico`, `src-tauri/icons/icon.ico`.

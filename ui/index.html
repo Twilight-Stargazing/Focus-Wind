@@ -7,7 +7,7 @@
 --ah:color-mix(in srgb,var(--acc) 88%,#fff);--ap:color-mix(in srgb,var(--acc) 78%,#000);
 font:14px/1.4 var(--ff)}
 body{background:linear-gradient(135deg,var(--g1),var(--g2)) fixed;color:var(--fg);height:100vh;overflow:hidden;user-select:none;-webkit-user-select:none}
-body.nofx *,body.nofx *::before,body.nofx *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+body.nofx *,body.nofx *::before,body.nofx *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 input,textarea{user-select:text;-webkit-user-select:text}
 .ic{font:16px "Segoe Fluent Icons","Segoe MDL2 Assets";font-style:normal;line-height:1}
@@ -131,9 +131,10 @@ input[type=color]{width:56px;height:32px;border:1px solid var(--line);border-rad
 .seg{display:inline-flex;background:var(--s1);border-radius:6px;padding:3px;gap:2px}
 .seg button{border:0;background:none;color:var(--fg2);padding:6px 14px;border-radius:4px;font:inherit;transition:background .25s,color .25s}
 .seg .on{background:var(--acc);color:var(--af)}
-.rg{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:380px;padding:8px 0}.pbar{width:100%;height:4px;border-radius:2px;background:var(--s1);overflow:hidden}.pbar i{display:block;height:100%;width:100%;border-radius:2px;background:var(--acc)}
+.rg{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:380px;padding:8px 0}.pbar{width:100%;height:5px;border-radius:3px;background:var(--s1);overflow:hidden}.pbar i{display:block;height:100%;width:100%;border-radius:3px;background:var(--acc);transition:box-shadow .35s var(--ez)}
+.rg.run .pbar i{box-shadow:0 0 10px color-mix(in srgb,var(--acc) 75%,transparent)}
 #pr{transition:width .5s var(--ez)}.rg.run #pr{transition:width 1s linear}
-#pt{transition:opacity .35s}.rg:not(.run) #pt{opacity:.72}
+#pt{transition:opacity .35s,transform .35s var(--ez)}.rg:not(.run) #pt{opacity:.72;transform:scale(.97)}
 .ct{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 #pt{font-weight:600;font-size:72px;line-height:1.05;font-variant-numeric:tabular-nums}
 .ts{position:fixed;right:20px;bottom:20px;display:flex;gap:12px;align-items:center;min-width:300px;max-width:min(400px,calc(100vw - 40px));padding:12px 16px;background:var(--o2);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #0006;opacity:0;transform:translateX(calc(100% + 40px));transition:transform .45s var(--ez),opacity .3s;z-index:30}
@@ -207,9 +208,14 @@ body.isl #isl.dock::after{box-shadow:inset 0 -18px 30px color-mix(in srgb,#000 8
 /* Thanh bên Widget (Glint mode 2) */
 #sbHandle,#sbHead,#sbGrid{display:none}
 body.isl.sb #isl{max-width:none;width:100%;height:100vh;margin:0;padding:12px;border-radius:18px 0 0 18px;flex-direction:column;align-items:stretch;gap:10px;cursor:default}
-body.isl.sb #isl::after{border-right:0}
+body.isl.sb.sb-left #isl{border-radius:0 18px 18px 0}
+body.isl.sb:not(.sb-left) #isl::after{border-right:0}
+body.isl.sb.sb-left #isl::after{border-left:0}
 body.isl.sb #peek,body.isl.sb #pv,body.isl.sb #nx,body.isl.sb #ic,body.isl.sb #gdot,body.isl.sb #gdk,body.isl.sb #gpin,body.isl.sb #gquit{display:none!important}
 body.isl.sb #sbHandle{display:block;position:fixed;right:0;top:50%;transform:translateY(-50%);width:6px;height:112px;border-radius:4px 0 0 4px;background:color-mix(in srgb,var(--ifg) 55%,var(--acc));opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
+body.isl.sb.sb-left #sbHandle{right:auto;left:0;border-radius:0 4px 4px 0}
+body.isl.sb #isl.peek{cursor:grab}
+body.isl.sb #isl.peek.dr{cursor:grabbing}
 body.isl.sb #isl.peek #sbHandle{opacity:.9}
 body.isl.sb #isl.peek #sbHead,body.isl.sb #isl.peek #sbGrid{opacity:0;pointer-events:none}
 body.isl.sb #sbHead{display:flex;align-items:center;justify-content:space-between;padding:0 4px;transition:opacity .15s}
@@ -222,38 +228,41 @@ body.isl.sb #sbHead{display:flex;align-items:center;justify-content:space-betwee
 .sb-acts svg{width:13px;height:13px;fill:currentColor}.sb-acts #sbQuit svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .sb-acts .ic{font-size:12px}
 body.isl.sb #sbGrid{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:64px;gap:8px;flex:1;overflow-y:auto;overflow-x:hidden;align-content:start;padding-right:2px;transition:opacity .15s}
-.sb-tile{border-radius:12px;background:color-mix(in srgb,var(--ifg) 7%,transparent);border:1px solid color-mix(in srgb,var(--ifg) 10%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:6px;color:var(--ifg);min-width:0;min-height:0}
+.sb-tile{container-type:size;border-radius:12px;background:color-mix(in srgb,var(--ifg) 7%,transparent);border:1px solid color-mix(in srgb,var(--ifg) 10%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:6px;color:var(--ifg);min-width:0;min-height:0}
 .sb-s{cursor:pointer;transition:transform .14s var(--ez),background .14s,border-color .14s;background:color-mix(in srgb,var(--tc,var(--acc)) 14%,transparent);border-color:color-mix(in srgb,var(--tc,var(--acc)) 28%,transparent)}
 .sb-s:hover{transform:translateY(-1px);background:color-mix(in srgb,var(--tc,var(--acc)) 24%,transparent);border-color:color-mix(in srgb,var(--tc,var(--acc)) 50%,transparent)}
 .sb-s:active{transform:scale(.94)}
 .sb-s.emp{background:none;border-style:dashed;border-color:color-mix(in srgb,var(--ifg) 16%,transparent);opacity:.55}.sb-s.emp:hover{opacity:1;border-color:var(--acc)}
-.sb-s .sb-ico{font:20px/1 "Segoe UI Emoji","Noto Color Emoji",sans-serif;margin-bottom:3px}
-.sb-s .sb-lb{font-size:11px;font-weight:500;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}
-.sb-ac svg{width:96px;height:96px;display:block}.sb-ac circle{fill:none;stroke:color-mix(in srgb,var(--ifg) 14%,transparent);stroke-width:2}
-.sb-dc{gap:2px}.sb-dc b{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}.sb-dc span{font-size:10px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.sb-dc.sm b{font-size:16px}
-.sb-cal{padding:8px;justify-content:flex-start;gap:4px}.sb-cal-h{font-size:10px;font-weight:600;opacity:.75;text-transform:uppercase;letter-spacing:.03em;display:flex;align-items:center;justify-content:space-between;width:100%;gap:4px}
+.sb-s .sb-ico{font:clamp(18px,32cqmin,40px)/1 "Segoe UI Emoji","Noto Color Emoji",sans-serif;margin-bottom:3px}
+.sb-s .sb-lb{font-size:clamp(10px,13cqmin,15px);font-weight:500;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}
+.sb-ac{padding:clamp(4px,5cqmin,12px)}.sb-ac svg{width:min(100%,100cqmin);height:min(100%,100cqmin);max-width:100%;max-height:100%;display:block}.sb-ac circle{fill:none;stroke:color-mix(in srgb,var(--ifg) 14%,transparent);stroke-width:2}
+.sb-dc{gap:clamp(2px,3cqh,8px)}.sb-dc b{font-size:clamp(15px,24cqmin,38px);font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}.sb-dc span{font-size:clamp(10px,10cqmin,15px);opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.sb-dc.sm b{font-size:clamp(14px,24cqmin,24px)}
+.sb-cal{padding:clamp(6px,5cqmin,12px);justify-content:space-between;gap:clamp(3px,3cqh,8px)}.sb-cal-h{font-size:clamp(10px,8cqmin,14px);font-weight:600;opacity:.75;text-transform:uppercase;letter-spacing:.03em;display:flex;align-items:center;justify-content:space-between;width:100%;gap:4px}
 .sb-cal-nav{display:flex;gap:2px}.sb-cal-nav button{width:18px;height:18px;border:0;border-radius:4px;background:color-mix(in srgb,var(--ifg) 10%,transparent);color:var(--ifg);display:grid;place-items:center;cursor:pointer;font-size:10px}.sb-cal-nav button:hover{background:var(--acc);color:var(--af)}
-.sb-cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;width:100%;text-align:center;font-size:10px;font-variant-numeric:tabular-nums}
+.sb-cal-g{flex:1;align-content:space-evenly;display:grid;grid-template-columns:repeat(7,1fr);gap:1px;width:100%;text-align:center;font-size:clamp(10px,7.5cqmin,13px);font-variant-numeric:tabular-nums}
 .sb-cal-g span{padding:1px 0;border-radius:4px;opacity:.85}.sb-cal-g span.dim{opacity:.25}.sb-cal-g span.tdy{background:var(--acc);color:var(--af);font-weight:700;opacity:1}
-.sb-pm{gap:4px;cursor:pointer}.sb-pm b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}.sb-pm span{font-size:10px;opacity:.72;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sb-pm.sm b{font-size:15px}
-.sb-pm .sb-acts-m,.sb-mu .sb-acts-m{display:flex;gap:5px;margin-top:4px}
-.sb-btn{width:24px;height:24px;border:0;border-radius:50%;background:color-mix(in srgb,var(--ifg) 12%,transparent);color:var(--ifg);display:grid;place-items:center;cursor:pointer;transition:background .15s,transform .12s}
-.sb-btn:hover{background:var(--acc);color:var(--af)}.sb-btn:active{transform:scale(.88)}.sb-btn .ic{font-size:11px}
-.sb-mu{flex-direction:row;justify-content:space-between;padding:8px 10px;gap:8px}.sb-mu.lg{flex-direction:column;justify-content:center;gap:6px;text-align:center}.sb-mu-t{flex:1;min-width:0;text-align:left}.sb-mu.lg .sb-mu-t{flex:none;width:100%;text-align:center}.sb-mu-t b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sb-mu-t span{display:block;font-size:10px;opacity:.68;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sb-amb,.sb-todo,.sb-st,.sb-cd,.sb-md,.sb-eye,.sb-sw,.sb-sg{align-items:stretch;justify-content:flex-start;padding:8px;gap:5px}
-.sb-wh{font-size:10px;font-weight:600;opacity:.75;display:flex;align-items:center;justify-content:space-between;gap:4px;flex:none}
-.sb-amb-r{display:flex;align-items:center;gap:6px;font-size:11px}.sb-amb-r button{width:22px;height:22px;border:0;border-radius:6px;background:color-mix(in srgb,var(--ifg) 10%,transparent);color:var(--ifg);cursor:pointer;display:grid;place-items:center;font-size:11px;flex:none}.sb-amb-r button.on{background:var(--acc);color:var(--af)}
+.sb-pm{gap:clamp(3px,4cqh,10px);cursor:pointer}.sb-pm b{font-size:clamp(15px,25cqmin,42px);font-weight:600;font-variant-numeric:tabular-nums;line-height:1}.sb-pm span{font-size:clamp(10px,9cqmin,15px);opacity:.72;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-pm.sm b{font-size:clamp(14px,24cqmin,24px)}
+.sb-acts-m{display:flex;align-items:center;justify-content:center;gap:clamp(5px,4cqmin,10px);margin-top:4px}
+.sb-btn{width:clamp(24px,18cqmin,34px);height:clamp(24px,18cqmin,34px);border:0;border-radius:50%;background:color-mix(in srgb,var(--ifg) 12%,transparent);color:var(--ifg);display:grid;place-items:center;cursor:pointer;transition:background .15s,transform .12s}
+.sb-btn:hover{background:var(--acc);color:var(--af)}.sb-btn:active{transform:scale(.88)}.sb-btn .ic{font-size:clamp(11px,9cqmin,15px)}
+.sb-mu{flex-direction:row;justify-content:space-between;padding:clamp(8px,6cqmin,14px);gap:8px}.sb-mu.lg{flex-direction:column;justify-content:center;gap:clamp(5px,5cqh,12px);text-align:center}.sb-mu-t{flex:1;min-width:0;text-align:left}.sb-mu.lg .sb-mu-t{flex:none;width:100%;text-align:center}.sb-mu-t b{display:block;font-size:clamp(12px,11cqmin,18px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sb-mu-t span{display:block;font-size:clamp(10px,8.5cqmin,14px);opacity:.68;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-amb,.sb-todo,.sb-st,.sb-cd,.sb-md,.sb-eye,.sb-sw,.sb-sg{align-items:stretch;justify-content:flex-start;padding:clamp(6px,5cqmin,12px);gap:clamp(4px,3cqh,8px)}
+.sb-wh{font-size:clamp(10px,8cqmin,13px);font-weight:600;opacity:.75;display:flex;align-items:center;justify-content:space-between;gap:4px;flex:none}
+.sb-amb{justify-content:space-between}.sb-amb-r{display:flex;align-items:center;gap:6px;font-size:11px}.sb-amb-r button{width:clamp(22px,18cqh,30px);height:clamp(22px,18cqh,30px);border:0;border-radius:6px;background:color-mix(in srgb,var(--ifg) 10%,transparent);color:var(--ifg);cursor:pointer;display:grid;place-items:center;font-size:clamp(11px,10cqh,16px);flex:none}.sb-amb-r button.on{background:var(--acc);color:var(--af)}
 .sb-amb-r input[type=range]{flex:1;min-width:0;height:4px;accent-color:var(--acc)}
 .sb-todo-l{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:3px;min-height:0}
-.sb-todo-i{display:flex;align-items:flex-start;gap:5px;font-size:11px;line-height:1.25;cursor:pointer;text-align:left;padding:2px 4px;border-radius:4px}.sb-todo-i:hover{background:color-mix(in srgb,var(--ifg) 8%,transparent)}
+.sb-todo-i{display:flex;align-items:flex-start;gap:5px;font-size:clamp(11px,8.5cqmin,13.5px);line-height:1.25;cursor:pointer;text-align:left;padding:2px 4px;border-radius:4px}.sb-todo-i:hover{background:color-mix(in srgb,var(--ifg) 8%,transparent)}
 .sb-todo-i input{margin-top:1px;accent-color:var(--acc);flex:none}.sb-todo-i span{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.sb-cd,.sb-eye,.sb-sw{align-items:center;justify-content:center;text-align:center;gap:2px}.sb-cd b,.sb-eye b,.sb-sw b{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}.sb-cd span,.sb-eye span,.sb-sw span{font-size:10px;opacity:.75;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sb-st{justify-content:center;gap:4px}.sb-st-g{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%}.sb-st-c{background:color-mix(in srgb,var(--ifg) 6%,transparent);border-radius:6px;padding:4px 6px;text-align:center}.sb-st-c b{display:block;font-size:14px;font-weight:700;color:var(--acc)}.sb-st-c span{font-size:9px;opacity:.7}
-.sb-md{align-items:center;justify-content:center;flex-direction:row;gap:8px;cursor:pointer;padding:6px 8px}.sb-md .sb-mde{font-size:24px;line-height:1}.sb-md-t{min-width:0;flex:1;text-align:left}.sb-md-t b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sb-md-t span{display:block;font-size:10px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sb-sg{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;padding:6px}.sb-sg-b{border:0;border-radius:8px;background:color-mix(in srgb,var(--tc,var(--acc)) 18%,transparent);color:var(--ifg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:4px;min-width:0;min-height:0}.sb-sg-b:hover{background:color-mix(in srgb,var(--tc,var(--acc)) 32%,transparent)}.sb-sg-b span{font-size:10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sb-pages{display:flex;align-items:center;gap:4px}.sb-pg{border:0;border-radius:6px;padding:2px 8px;font-size:11px;background:color-mix(in srgb,var(--ifg) 10%,transparent);color:var(--ifg);cursor:pointer;opacity:.7}.sb-pg.on{opacity:1;background:var(--acc);color:var(--af)}
+.sb-cd,.sb-eye,.sb-sw{align-items:center;justify-content:center;text-align:center;gap:clamp(2px,3cqh,8px)}.sb-cd b,.sb-eye b,.sb-sw b{font-size:clamp(16px,24cqmin,38px);font-weight:700;font-variant-numeric:tabular-nums}.sb-cd span,.sb-eye span,.sb-sw span{font-size:clamp(10px,9.5cqmin,15px);opacity:.75;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-cd .sb-cd-e{font-size:clamp(18px,30cqmin,38px);line-height:1;opacity:.9}
+.sb-cd.mt{border-style:dashed;border-color:color-mix(in srgb,var(--ifg) 16%,transparent);background:none;opacity:.6;gap:clamp(2px,3cqh,6px)}
+.sb-cd.mt .sb-cd-l{font-weight:500}
+.sb-st{justify-content:center;gap:clamp(4px,4cqh,10px)}.sb-st-g{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:clamp(4px,3cqmin,8px);width:100%}.sb-st-c{display:flex;flex-direction:column;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ifg) 6%,transparent);border-radius:6px;padding:clamp(3px,3cqmin,8px)}.sb-st-c b{display:block;font-size:clamp(13px,15cqmin,24px);font-weight:700;color:var(--acc)}.sb-st-c span{font-size:clamp(9px,7.5cqmin,12px);opacity:.7}
+.sb-md{align-items:center;justify-content:center;flex-direction:row;gap:8px;cursor:pointer;padding:6px 8px}.sb-md .sb-mde{font-size:clamp(22px,32cqmin,48px);line-height:1}.sb-md-t{min-width:0;flex:1;text-align:left}.sb-md-t b{display:block;font-size:clamp(11px,12cqmin,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sb-md-t span{display:block;font-size:clamp(10px,9.5cqmin,13px);opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-sg{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;padding:6px}.sb-sg-b{border:0;border-radius:8px;background:color-mix(in srgb,var(--tc,var(--acc)) 18%,transparent);color:var(--ifg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:4px;min-width:0;min-height:0}.sb-sg-b:hover{background:color-mix(in srgb,var(--tc,var(--acc)) 32%,transparent)}.sb-sg-b span{font-size:clamp(10px,8.5cqmin,13px);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sb-sg-b span:first-child{font-size:clamp(14px,16cqmin,26px)}
+.sb-pages{display:flex;align-items:center;gap:4px}.sb-pg,.sb-pg-nav{border:0;border-radius:6px;padding:2px 8px;font-family:"Segoe UI",system-ui,sans-serif;font-size:11px;background:color-mix(in srgb,var(--ifg) 10%,transparent);color:var(--ifg);cursor:pointer;opacity:.7;transition:opacity .15s,background .15s}.sb-pg-nav{padding:2px 6px;display:grid;place-items:center}.sb-pg:hover,.sb-pg-nav:hover{opacity:1}.sb-pg.on{opacity:1;background:var(--acc);color:var(--af)}
 /* Trình chỉnh sửa Thanh bên trong Cài đặt */
 .sbe-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
 .sbe-pages,.sbe-tpls{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
@@ -451,6 +460,7 @@ body.isl.sb #sbGrid{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-r
 /* Pomodoro: 2 thẻ nổi chia dọc (trái: hẹn giờ + chỉnh thời gian, phải: việc đang tập trung + thống kê) */
 .pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start;margin-top:12px}.pgrid[hidden]{display:none}.pgrid>.card{margin-top:0}
 .pgrid .pm{padding:24px 20px}.pcr{padding:22px}.pcr>.pomo-task{border-top:0;padding-top:0}
+.pgrid.one{grid-template-columns:minmax(0,1fr)}.pgrid.one>.pm{max-width:560px;width:100%;justify-self:center}
 /* Glint: thanh công tắc + 2 thẻ nổi (cài đặt / hiển thị) */
 #gOpts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;margin-top:12px}#gOpts>.card{margin-top:0}#gOpts .card>.sub{margin:2px 0 6px}#gOpts.one{grid-template-columns:minmax(0,1fr)}
 @media(max-width:900px){.pgrid,#gOpts{grid-template-columns:minmax(0,1fr)}}
@@ -517,15 +527,44 @@ body.isl.sb #sbGrid{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-r
 .hm-lg{display:flex;align-items:center;gap:4px;margin-top:10px;justify-content:flex-end;max-width:640px}.hm-lg i{width:12px;height:12px;aspect-ratio:auto}
 .stg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.stg .card{display:flex;flex-direction:column;gap:4px}.stg b{font-size:22px;font-variant-numeric:tabular-nums}
 @media(max-width:760px){.stg{grid-template-columns:1fr}}
-/* Pomodoro: hẹn đến giờ */
-.pomo-until{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+/* Pomodoro: pha, preset, hẹn đến giờ, gán việc nhanh, xác nhận cuối phiên */
+.pomo-phases{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--fg2)}
+.pomo-phases button{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid transparent;background:transparent;color:var(--fg2);font:inherit;cursor:pointer;transition:background .2s,color .2s,border-color .2s,transform .15s var(--ez)}
+.pomo-phases button:hover{background:var(--s2);color:var(--fg)}
+.pomo-phases button:active{transform:scale(.95)}
+.pomo-phases button.on{color:var(--fg);font-weight:600;background:color-mix(in srgb,var(--acc) 16%,transparent);border-color:color-mix(in srgb,var(--acc) 45%,transparent)}
+.pomo-phases button .dot{width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor;transition:background .2s,box-shadow .2s}
+.pomo-phases button.on .dot{background:var(--acc);border-color:var(--acc);box-shadow:0 0 6px var(--acc)}
+.pomo-round{font-size:12px;color:var(--fg2);margin-left:2px}
+.pomo-presets{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}
+.pomo-presets button{height:28px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--s1);color:var(--fg2);font:inherit;font-size:12px;cursor:pointer;transition:all .18s var(--ez)}
+.pomo-presets button:hover{color:var(--fg);border-color:var(--acc)}
+.pomo-presets button:active{transform:scale(.94)}
+.pomo-presets button.on{background:var(--acc);color:var(--af);border-color:transparent}
+.pomo-until{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:10px}
 .pomo-until label{display:flex;align-items:center;gap:8px;font-size:13px}
 .pomo-until input{font:inherit;font-size:14px;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--s1);color:var(--fg)}
 .pomo-until .warn{color:#f5a524}
+.pomo-quick-task{display:flex;align-items:center;gap:6px;width:100%;max-width:360px;margin-top:10px}
+.pomo-quick-task[hidden]{display:none}
+.pomo-quick-task .sel{flex:1;min-width:0;height:32px;font-size:13px}
+.pomo-quick-task .btn{height:32px;padding:0 10px;flex:none}
+.pomo-summary{margin-top:10px;font-size:12px;color:var(--fg2);text-align:center}
+.pomo-opts{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.pomo-opts .slk{margin-top:0;justify-content:space-between;width:100%;font-size:13px}
+.pomo-confirm{display:flex;flex-direction:column;gap:8px;width:100%;padding:12px;border-radius:8px;border:1px solid color-mix(in srgb,var(--acc) 55%,var(--line));background:color-mix(in srgb,var(--acc) 10%,var(--s1));margin-bottom:10px}
+.pomo-confirm b{font-size:13px}
+.pomo-confirm label{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
+.pomo-confirm .pc-acts{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+.pomo-active-tasks{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:8px}
+.pomo-active-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:6px;background:var(--s1);border:1px solid var(--line);font-size:13px}
+.pomo-active-chip span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfin-ctl{display:flex;align-items:center;gap:4px;flex:none}
+.pfin-ctl .nb{width:auto;padding:0 8px;height:26px;border-radius:13px;font-size:11px;font-weight:600;gap:4px}
 /* Tour hướng dẫn lần đầu */
 #tour{position:fixed;inset:0;z-index:90;pointer-events:none}
 #tourRing{position:absolute;border:2px solid var(--acc);border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.62);transition:left .25s ease,top .25s ease,width .25s ease,height .25s ease;pointer-events:none}
-#tourBox{position:absolute;max-width:330px;background:var(--s1);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;box-shadow:0 12px 40px #0008;font-size:13px;pointer-events:auto}
+#tourBox{position:absolute;max-width:344px;background:var(--o2);color:var(--fg);border:1px solid color-mix(in srgb,var(--fg) 22%,transparent);border-radius:10px;padding:14px 16px;box-shadow:0 18px 50px #000d,0 0 0 1px color-mix(in srgb,var(--acc) 22%,transparent);font-size:13.5px;pointer-events:auto}
 #tourBox b{display:block;font-size:15px;margin-bottom:5px}
 #tourBox .tf{display:flex;align-items:center;gap:8px;margin-top:12px}
 #tourBox .tf .sub{margin-right:auto}
@@ -545,7 +584,7 @@ body.isl.sb #sbGrid{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-r
 <div class=note-search><input id=ns placeholder="Tìm theo tên ghi chú..." aria-label="Tìm kiếm"><button class=btn id=nex title="Xuất tất cả ra .md"><i class=ic>&#xE896;</i>Xuất .md</button></div>
 <div class=nt><div id=nl></div><div class=card id=ne></div></div>
 </section>
-<section class=page id=p-music><div class=hd><div class=hd-tabs><h1>Âm nhạc</h1><div class=seg id=mTabs><button data-t=pl class=on>Trình phát</button><button data-t=fx>Hiệu ứng</button></div></div></div>
+<section class=page id=p-music><div class=hd><div class=hd-tabs><h1>Âm nhạc</h1><div class=seg id=mTabs><button data-t=pl class=on>Trình phát</button><button data-t=fx>Hiệu ứng</button></div></div><div id=mpHdActs style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"></div></div>
 <div id=mvPl><div class=mpg><div class=card id=mpLs></div><div class=card id=mpTr></div></div>
 <div class="card mpb"><button class="btn ib" id=mpPv title="Bài trước"><i class=ic>&#xE892;</i></button><button class="btn pri ib" id=mpPp title="Phát / Tạm dừng"><i class=ic>&#xE768;</i></button><button class="btn ib" id=mpNx title="Bài tiếp"><i class=ic>&#xE893;</i></button>
 <div class=mpm><div class=mpt id=mpTt></div><div class=mpq><input type=range id=mpSk min=0 max=1000 value=0 aria-label="Tua bài"><span class=sub id=mpTm>00:00 / 00:00</span></div></div>
@@ -563,16 +602,27 @@ body.isl.sb #sbGrid{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-r
 <div class=sub id=slS></div>
 <label class=slk><input type=checkbox class=sw id=slP><span>Tạm dừng cả nhạc đang phát (Spotify, YouTube...) khi hết giờ</span></label></div></div></section>
 <section class=page id=p-pomo><div class=hd><div class=hd-tabs><h1>Pomodoro</h1><div class=seg id=pTabs><button data-t=timer class=on>Đồng hồ</button><button data-t=hist>Lịch sử</button><button data-t=stats>Thống kê</button></div></div></div>
-<div id=pvTimer class=pgrid><div class="card pm"><div class=seg id=pmMode><button data-mm=down class=on>Đếm ngược</button><button data-mm=until>Hẹn đến giờ</button><button data-mm=up>Bấm giờ</button></div>
-<div class=seg id=sg><button data-m=focus>Focus</button><button data-m=short>Nghỉ ngắn</button></div>
-<div class=rg><div class=ct><div id=pt>45:00</div><div class=sub id=pl></div><div class=sub id=pTaskT></div></div><div class=pbar><i id=pr></i></div></div>
-<div><button class="btn pri" id=ps></button> <button class=btn id=prs><i class=ic>&#xE777;</i>Đặt lại</button> <button class=btn id=pk><i class=ic>&#xE893;</i>Bỏ qua</button></div>
-<div class="pomo-time-edit"><label>Focus<input id=tF inputmode=numeric autocomplete=off placeholder="mm:ss"></label><label>Nghỉ ngắn<input id=tS inputmode=numeric autocomplete=off placeholder="mm:ss"></label></div>
-<div class="pomo-until" id=pUntilBox hidden><label>Kết thúc lúc<input type=time id=pUntil aria-label="Giờ kết thúc"></label><div class=sub id=pUntilWarn></div></div>
-<div class=sub id=pHint>Nhập phút, phút:giây hoặc giờ:phút:giây, ví dụ 25, 0:30 hoặc 1:00:00</div></div>
-<div class="card pcr" id=pcr><div class=pomo-task><b>Việc đang tập trung</b><div class=sub>Mỗi việc là một phiên Focus, có thể đặt thời gian riêng (để trống = theo ô Focus) và gắn nhiều việc cần làm từ ghi chú. Hết phiên, các việc đó được tick luôn. Có từ 2 việc trở lên thì Pomodoro tự chạy tiếp.</div><div id=pq></div><button class=btn id=pqAdd><i class=ic>&#xE710;</i>Thêm việc tiếp theo</button><label class=slk><input type=checkbox class=sw id=pqA><span>Tự nghỉ ngơi giữa các việc (theo thời gian Nghỉ ngắn)</span></label></div>
-<div class=pstats><div><b id=stN>0</b><span class=sub>phiên hôm nay</span></div><div><b id=stS>0</b><span class=sub>ngày liên tiếp</span></div><div><b id=stH>0</b><span class=sub>giờ trong tuần</span></div></div>
-</div></div>
+<div id=pvTimer class=pgrid><div class="card pm"><div class=seg id=pmMode><button data-mm=down class=on>Đếm ngược</button><button data-mm=up>Bấm giờ</button></div>
+<div class=pomo-phases id=sg><button data-m=focus class=on><i class=dot></i>Focus</button><button data-m=short><i class=dot></i>Nghỉ ngắn</button><button data-m=long><i class=dot></i>Nghỉ dài</button><span class=pomo-round id=pRound>· vòng 1/4</span></div>
+<div class=rg><div class=ct><div id=pt>25:00</div><div class=sub id=pl></div><div class=sub id=pTaskT></div></div><div class=pbar><i id=pr></i></div></div>
+<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px"><button class="btn pri" id=ps></button><button class="btn" id=pTaskDoneBtn hidden><i class=ic>&#xE73E;</i>Xong việc</button><button class="btn" id=pFlowBreakBtn hidden><i class=ic>&#xE708;</i>Nghỉ</button><button class="btn" id=prs><i class=ic>&#xE777;</i>Đặt lại</button><button class="btn" id=pk><i class=ic>&#xE893;</i>Bỏ qua</button></div>
+<div class=pomo-quick-task id=pqQuick><select class=sel id=pQuickSel aria-label="Chọn việc để gắn"></select><button class=btn id=pQuickAdd title="Gắn việc vào phiên đang chạy"><i class=ic>&#xE710;</i></button></div>
+<div class=pomo-presets id=pPresets><button data-pr="25/5">25/5</button><button data-pr="50/10">50/10</button><button data-pr="90/20">90/20</button><button data-pr="custom">Tùy chỉnh</button></div>
+<div class="pomo-time-edit" id=pTimeEdit hidden><label>Focus<input id=tF inputmode=numeric autocomplete=off placeholder="mm:ss" title="Nhập phút, phút:giây hoặc giờ:phút:giây (vd: 25, 0:30, 1:00:00)"></label><label>Nghỉ ngắn<input id=tS inputmode=numeric autocomplete=off placeholder="mm:ss" title="Nhập phút hoặc mm:ss"></label><label>Nghỉ dài<input id=tL inputmode=numeric autocomplete=off placeholder="mm:ss" title="Nhập phút hoặc mm:ss"></label><label>Số vòng<input id=tR inputmode=numeric autocomplete=off placeholder="4" title="Số phiên Focus trước khi Nghỉ dài (1-12)"></label></div>
+<div class="pomo-until" id=pUntilBox><label>Kết thúc lúc<input type=time id=pUntil aria-label="Giờ kết thúc"></label><span class=sub id=pUntilWarn></span></div>
+<div class=pomo-summary id=pTodaySum>Hôm nay: 0 phiên · 0 phút</div>
+</div>
+<div class="card pcr" id=pcr>
+<div id=pConfirmBox class=pomo-confirm hidden></div>
+<div class=pomo-task style="border-top:0;padding-top:0;align-items:stretch">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%"><b>Việc đang làm</b><button class=btn id=pqPlanBtn style="height:28px;padding:0 10px;font-size:12px"><i class=ic>&#xE8FD;</i>Lên kế hoạch nhiều phiên</button></div>
+<div id=pActiveBox class=pomo-active-tasks></div>
+<div id=pqWrap hidden style="width:100%;margin-top:8px"><div class=sub style="margin-bottom:8px">Mỗi hàng là một phiên Focus có thể đặt thời gian riêng (để trống = theo thời gian Focus). Chỉ tự chạy nối tiếp khi dùng Đếm ngược.</div><div id=pq></div><button class=btn id=pqAdd style="margin-top:8px"><i class=ic>&#xE710;</i>Thêm phiên tiếp theo</button></div>
+<div class=pomo-opts>
+<label class=slk id=pFixEndRow><span>Cố định giờ kết thúc (tạm dừng không dời)</span><input type=checkbox class=sw id=pFixEnd></label>
+<label class=slk id=pqARow><span>Tự chuyển pha (Focus ⇄ Nghỉ)</span><input type=checkbox class=sw id=pqA></label>
+<label class=slk id=pAutoTickRow><span>Tự tick xong việc khi hết phiên</span><input type=checkbox class=sw id=pAutoTick></label>
+</div></div></div></div>
 <div id=pvHist hidden><div class="card pomo-history"><h3>Lịch sử hôm nay <span id=phCount class=sub></span></h3><div class=log id=ph></div>
 <h3 class=ph-h2>Tra cứu lịch sử</h3><div class=phA id=phA><div class=phF><input class=minp id=phQ placeholder="Tìm theo tên phiên..." autocomplete=off><select class=sel id=phR><option value=0>Hôm nay</option><option value=6>7 ngày qua</option><option value=29 selected>30 ngày qua</option><option value=all>Tất cả</option></select><select class=sel id=phT><option value=all>Focus và nghỉ</option><option value=focus>Chỉ Focus</option><option value=rest>Chỉ nghỉ</option></select></div><div class=sub id=phS></div><div class=log id=phL></div></div></div></div>
 <div id=pvStats hidden>
@@ -617,13 +667,7 @@ body.isl.sb #sbGrid{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-r
 </div>
 <div class=card data-st=perf>
 <div class=gh>Hiệu năng</div>
-<div class=row><div><b>Tối ưu RAM</b><div class=sub>Giảm hiệu ứng và bớt bộ nhớ WebView2 để app nhẹ hơn. Máy RAM thấp chỉ tự giảm hiệu ứng; mục đánh đổi giao diện hoặc có thể trắng cửa sổ (⚠) luôn do bạn tự chọn. Mở mũi tên để chọn từng mục; mục cờ cần mở lại app. <span id=roHelp role=button tabindex=0>Chi tiết</span></div></div><div class=rof><input type=checkbox class=sw id=sR aria-label="Tối ưu RAM"><button class="btn ib" id=roBtn title="Chọn mục tối ưu" aria-expanded=false aria-controls=roList><i class=ic>&#xE70D;</i></button></div></div>
-<div id=roList hidden>
-<div class=row><div><b>Giảm hiệu ứng</b><div class=sub>Bỏ trượt, nảy, chuyển cảnh và cuộn mượt. Áp dụng ngay.</div></div><input type=checkbox class=sw id=roFx aria-label="Giảm hiệu ứng"></div>
-<div class=row><div><b class=risk>⚠ Tắt tăng tốc GPU</b><div class=sub>Nhẹ nhất nhưng trang vẽ bằng CPU, máy sẽ nóng và tốn pin hơn. Một số máy bị trắng cửa sổ. Cần mở lại app.</div></div><input type=checkbox class="sw risk" id=roGpu aria-label="Tắt tăng tốc GPU"></div>
-<div class=row><div><b class=risk>⚠ Gộp tiến trình vẽ</b><div class=sub>Cửa sổ chính và Glint dùng chung một tiến trình; một bên treo có thể kéo cả hai trắng. Cần mở lại app.</div></div><input type=checkbox class="sw risk" id=roRp aria-label="Gộp tiến trình vẽ"></div>
-<div class=row><div><b>Chế độ máy yếu</b><div class=sub>Giảm bộ đệm đồ hoạ của WebView2, không có rủi ro trắng màn. Cần mở lại app.</div></div><input type=checkbox class=sw id=roLow aria-label="Chế độ máy yếu"></div>
-</div>
+<div class=row><div><b>Tối ưu RAM</b><div class=sub>Tắt hiệu ứng chuyển động, hạn chế tiến trình WebView2 và tự động thu gọn RAM khi thu nhỏ hoặc chạy nền.</div></div><input type=checkbox class=sw id=sR aria-label="Tối ưu RAM"></div>
 </div>
 <div class=card data-st=ntf>
 <div class=gh>Thông báo</div>
@@ -701,14 +745,13 @@ const DEF_SB=()=>[
 ];
 const DEF_SBP=()=>[{id:1,name:'Trang 1',items:DEF_SB()}];
 const DEF={acc:'#0078d4',bg1:'#202020',bg2:'#202020',ib1:'#111111',ib2:'#111111',isl:false,fx:true,ram:false,hk:'ctrl+shift+i',font:''};
-const DEF2={pt:{focus:2700,short:300,long:900},nt:true,bgPomo:true,pomo:{m:'focus',run:false,end:0,left:2700,total:2700,done:0,fin:0,was:''},pomoHistory:[],mood:{n:'Đang suy nghĩ...',t:'',e:'💭',c:false,show:true},gp:{note:true,clock:true,music:true,pomo:true,quote:true},bgi:{on:false,dim:50,sc:'#000000',d:true,m:'',t:'',b:'',a:''},presets:[],sm:30,sp:false,lnk:'',hks:{},hkv:null,ap:false,stats:{},task:null,gk:true,gh:{on:true,delay:3,open:'hover'},eye:{on:true,interval:20,duration:20},gs:'island',sb:DEF_SB(),sbp:DEF_SBP(),sbp_idx:0};
-let S={notes:[],seen:false,tour:false,...DEF,pt:{...DEF2.pt},nt:true,bgPomo:true,pomo:{...DEF2.pomo},mood:{...DEF2.mood},gp:{...DEF2.gp},bgi:{...DEF2.bgi},presets:[],sm:30,sp:false,lnk:'',hks:{},hkv:null,ap:false,stats:{},task:null,pq:[{k:[null],s:0}],pa:false,ro:{fx:false,gpu:false,rp:false,low:false},gs:'island',sb:DEF_SB(),sbp:DEF_SBP(),sbp_idx:0},cur=null,ed=false,isIsland=false;
-const KEYS=['notes','acc','bg1','bg2','ib1','ib2','isl','fx','seen','tour','pt','nt','bgPomo','pomo','hk','font','mood','gp','presets','sm','sp','lnk','hks','hkv','ap','amb','stats','task','pq','pa','ram','ro','ra','bgi','gh','gk','gs','sb','sbp','sbp_idx','eye'];
+const DEF2={pt:{focus:1500,short:300,long:900},nt:true,bgPomo:true,pomo:{m:'focus',mode:'down',preset:'25/5',run:false,end:0,left:1500,total:1500,done:0,fin:0,was:'',round:1,maxRounds:4,fixEnd:false,autoTick:false},pomoHistory:[],mood:{n:'Đang suy nghĩ...',t:'',e:'💭',c:false,show:true},gp:{note:true,clock:true,music:true,pomo:true,quote:true},bgi:{on:false,dim:50,sc:'#000000',d:true,m:'',t:'',b:'',a:''},presets:[],sm:30,sp:false,lnk:'',hks:{},hkv:null,ap:false,stats:{},task:null,gk:true,gh:{on:true,delay:3,open:'hover'},eye:{on:true,interval:20,duration:20},gs:'island',sb:DEF_SB(),sbp:DEF_SBP(),sbp_idx:0};
+let S={notes:[],seen:false,tour:false,...DEF,pt:{...DEF2.pt},nt:true,bgPomo:true,pomo:{...DEF2.pomo},mood:{...DEF2.mood},gp:{...DEF2.gp},bgi:{...DEF2.bgi},presets:[],sm:30,sp:false,lnk:'',hks:{},hkv:null,ap:false,stats:{},task:null,pq:[{k:[null],s:0}],pa:false,gs:'island',sb:DEF_SB(),sbp:DEF_SBP(),sbp_idx:0},cur=null,ed=false,isIsland=false;
+const KEYS=['notes','acc','bg1','bg2','ib1','ib2','isl','fx','seen','tour','pt','nt','bgPomo','pomo','hk','font','mood','gp','presets','sm','sp','lnk','hks','hkv','ap','amb','stats','task','pq','pa','ram','ra','bgi','gh','gk','gs','sb','sbp','sbp_idx','eye'];
 const mig=o=>{if(o.seen===true&&o.tour===undefined)o.tour=true; /* máy đã dùng trước bản có tour: không tự hiện lại */if(o.bg&&!o.bg1)o.bg1=o.bg2=o.bg;if(o.hk&&typeof o.hk==='string'){const parts=o.hk.toLowerCase().split('+');let mod=0,vk=0;for(const p of parts){if(p==='ctrl'||p==='control')mod|=2;else if(p==='shift')mod|=4;else if(p==='alt')mod|=1;else if(p==='win'||p==='windows')mod|=8;else if(p.length===1)vk=p.toUpperCase().charCodeAt(0);else if(p.startsWith('f'))vk=0x70+parseInt(p.slice(1))-1}o.hk={mod,vk}}
-/* Tối ưu RAM: công tắc tổng (ram) + từng mục con (ro). State cũ chưa có ro -> theo công tắc tổng. */
-const rm=!!o.ram,rr=o.ro&&typeof o.ro==='object'?o.ro:null,ro=rr?{fx:!!rr.fx,gpu:!!rr.gpu,rp:!!rr.rp,low:!!rr.low}:{fx:rm,gpu:rm,rp:rm,low:rm};
+const rm=!!o.ram;
 const sbp=Array.isArray(o.sbp)&&o.sbp.length?o.sbp:([{id:1,name:'Trang 1',items:Array.isArray(o.sb)&&o.sb.length?o.sb:DEF_SB()}]);sbp.forEach(p=>{if(p&&Array.isArray(p.items)){sbFit(p.items);p.items.forEach(it=>{if(it&&it.type==='shortcut'&&it.action==='cmd'&&it.target==='pomo_toggle'&&it.label==='Pomodoro'&&!it.mg){it.target='pomo_open';it.mg=1}})}}); /* nút Pomodoro tạo sẵn từ bản cũ: chuyển sang mở trang Pomodoro (một lần) */
-return{...DEF,...DEF2,...o,pt:{...DEF2.pt,...o.pt},pomo:{...DEF2.pomo,...o.pomo},pomoHistory:o.pomoHistory||[],mood:{...DEF2.mood,...o.mood},gp:{...DEF2.gp,...o.gp},bgi:{...DEF2.bgi,...o.bgi},gh:o.gh&&typeof o.gh==='object'?{...DEF2.gh,...o.gh}:{...DEF2.gh},gs:o.gs==='sidebar'?'sidebar':'island',sb:sbp[0].items,sbp,sbp_idx:Math.max(0,Math.min(sbp.length-1,+o.sbp_idx||0)),hkv:Array.isArray(o.hkv)?o.hkv:null,presets:Array.isArray(o.presets)?o.presets:[],pq:(Array.isArray(o.pq)&&o.pq.length?o.pq:[{k:[o.task||null],s:0}]).map(i=>({k:Array.isArray(i.k)&&i.k.length?i.k:[null],s:+i.s||0,n:String(i.n||'').slice(0,40)})),pa:!!o.pa,ram:rm,ro,fx:!(rm&&ro.fx)}}; /* hiệu ứng mượt đi theo Tối ưu RAM: bật RAM = tắt hiệu ứng */
+return{...DEF,...DEF2,...o,pt:{...DEF2.pt,...o.pt},pomo:{...DEF2.pomo,...o.pomo},pomoHistory:o.pomoHistory||[],mood:{...DEF2.mood,...o.mood},gp:{...DEF2.gp,...o.gp},bgi:{...DEF2.bgi,...o.bgi},gh:o.gh&&typeof o.gh==='object'?{...DEF2.gh,...o.gh}:{...DEF2.gh},gs:o.gs==='sidebar'?'sidebar':'island',sb:sbp[0].items,sbp,sbp_idx:Math.max(0,Math.min(sbp.length-1,+o.sbp_idx||0)),hkv:Array.isArray(o.hkv)?o.hkv:null,presets:Array.isArray(o.presets)?o.presets:[],pq:(Array.isArray(o.pq)&&o.pq.length?o.pq:[{k:[o.task||null],s:0}]).map(i=>({k:Array.isArray(i.k)&&i.k.length?i.k:[null],s:+i.s||0,n:String(i.n||'').slice(0,40)})),pa:!!o.pa,ram:rm,fx:!rm}}; /* hiệu ứng mượt đi theo Tối ưu RAM: bật RAM = tắt hiệu ứng */
 let pend=false;const save=()=>{pend=false;return api('save',JSON.stringify({...Object.fromEntries(KEYS.map(k=>[k,S[k]])),pomoHistory})).then(()=>showSaved())};
 const statusSaving=()=>{const el=$('#st');if(!el)return;el.textContent='Đang lưu...';el.className='saving'};
 let sv;const later=()=>{let d=400;if(cur){const n=S.notes.find(x=>x.id===cur);if(n){n.u=Date.now();d=Math.min(1500,400+(n.b||'').length/200)}}clearTimeout(sv);statusSaving();pend=true;sv=setTimeout(save,d)}; /* ghi chú càng dài càng lưu thưa (tối đa 1,5 giây) cho đỡ nặng */
@@ -1066,17 +1109,18 @@ $('#mpLs').replaceChildren(h('b',0,'Playlist'),h('button',{class:'btn pri',oncli
 ...MP.ls.map(x=>h('button',{class:'it'+(x===l?' on':''),title:MP.dg!=null?'':'Kéo bài hát thả vào đây để thêm vào playlist',onclick:()=>{MP.sel=x.id;mpSearchQ=mpSearchRaw='';mpRender('sw')},ondragover:e=>{if(MP.dg!=null)e.preventDefault()},ondrop:e=>{e.preventDefault();mpCopy(x)}},h('b',0,x.n),h('span',0,x.t.length+' bài'))));
 const nm=h('input',{class:'ti',value:l.n,maxLength:40,readOnly:q,title:q?'Hàng chờ mặc định':'Đổi tên playlist',onchange:()=>{const v=nm.value.trim();if(v){l.n=v;mpSave()}mpRender()}});
 const search=h('input',{id:'mpSearch',type:'search',placeholder:'Tìm bài hát...',value:mpSearchRaw,style:'flex:1;margin:0 8px;padding:0 10px;height:32px;border:1px solid var(--line);border-radius:6px;background:var(--s1);color:var(--fg);font:inherit',oninput:e=>{mpSearchRaw=e.target.value;mpSearchQ=mpSearchRaw.toLowerCase();$('#mpR').replaceWith(mpRows(mpL(MP.sel)))}}); /* chỉ vẽ lại danh sách, không dựng lại ô gõ (dựng lại làm mất con trỏ nên không gõ được) */
-$('#mpTr').replaceChildren(h('div',{class:'tb',style:'gap:8px;flex-wrap:wrap'},nm,search,h('span',{class:'sub'},`${l.t.length} / ${MPMAX} bài`),
+const ha=$('#mpHdActs');if(ha)ha.replaceChildren(
 h('button',{class:'btn pri',disabled:!l.t.length,onclick:()=>mpPlay(l.id,0)},ico('\uE768'),'Phát'),
 h('button',{class:'btn',title:'Nhân bản playlist này (kèm bài hát)',onclick:mpClone},ico('\uE8C8'),'Nhân bản'),
-h('button',{class:'btn danger',disabled:q&&!l.t.length,title:(q?'Xóa hết':'Xóa playlist')+' (giữ Shift để xóa ngay)',onclick:e=>mpClear(e)},ico('\uE74D'),q?'Xóa hết':'Xóa playlist')),
+h('button',{class:'btn danger',disabled:q&&!l.t.length,title:(q?'Xóa hết':'Xóa playlist')+' (giữ Shift để xóa ngay)',onclick:e=>mpClear(e)},ico('\uE74D'),q?'Xóa hết':'Xóa playlist'));
+$('#mpTr').replaceChildren(h('div',{class:'tb',style:'gap:8px'},nm,search,h('span',{class:'sub',style:'white-space:nowrap'},`${l.t.length} / ${MPMAX} bài`)),
 h('button',{class:'mpz'+(emp?' big':''),onclick:mpPick},ico(emp?'\uE8D6':'\uE8E5'),
  emp?h('b',0,'Chưa có bài nào'):'Thả file hoặc thư mục nhạc vào đây, hoặc bấm để chọn file',
  emp?h('span',{class:'s'},'Kéo thả file hoặc thư mục nhạc vào đây, hoặc bấm để chọn'):null),
 mpRows(l,null,sync));
  if(MP.loading)$('#mpTr').append(h('div',{class:'mpe',role:'status','aria-live':'polite'},h('i',{class:'spin'}),h('b',{class:'t'},'Đang tải playlist…')));
 if(hf){const n=$('#mpSearch');n.focus();try{n.setSelectionRange(sel[0],sel[1])}catch(e){}}$('#mpR').scrollTop=top;const c=$('#mpR .mpr.on');if(follow&&c)c.scrollIntoView({block:'nearest'});if(follow==='sw'){const b=$('#mpR');b.classList.add('sw');setTimeout(()=>b.classList.remove('sw'),800);$$('#mpTr .tb,#mpTr .mpz').forEach(e=>an(e,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:300}));an($('#mpLs .it.on'),[{opacity:.5,transform:'translateX(-8px)'},{opacity:1,transform:'none'}],{duration:280})}}
-function mpTab(t){MT=t;$$('#mTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('#mvPl').hidden=t!=='pl';$('#mvFx').hidden=t!=='fx';if(t==='fx')poll();else mpPaint()}
+function mpTab(t){const ch=MT!==t;MT=t;$$('#mTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('#mvPl').hidden=t!=='pl';$('#mvFx').hidden=t!=='fx';const ha=$('#mpHdActs');if(ha)ha.hidden=t!=='pl';if(ch){const v=t==='fx'?$('#mvFx'):$('#mvPl');an(v,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'})}if(t==='fx')poll();else mpPaint()}
 function mpInit(){MA.preload='metadata';
 MA.onplay=MA.onpause=()=>{mpPaint();mpNow()};MA.ontimeupdate=MA.onloadedmetadata=mpTime;
 MA.onplaying=()=>{MP.err=0;const l=mpL(MP.pl);l&&MP.bad.delete(l.t[MP.i])};
@@ -1110,48 +1154,88 @@ if(IS_TAURI){
   mpTime()}catch(e){}};
  syncAudio();setInterval(()=>{if(!document.hidden)syncAudio()},300);
 }}
-/* Pomodoro */
-const PM={focus:[2700,'Focus'],short:[300,'Nghỉ ngắn']};let pm='focus',left=2700,tot=2700,endAt=0,run=false,done=0,pi,wk=null,cr=0,chain=false,pl0='',pb0='';
-let pmm='down',untilStr=''; /* chế độ Pomodoro: down = đếm ngược, until = hẹn đến giờ, up = bấm giờ */
+/* Pomodoro — Rust làm nguồn dữ liệu duy nhất, UI chỉ hiển thị & gửi lệnh */
+const PM={focus:[1500,'Focus'],short:[300,'Nghỉ ngắn'],long:[900,'Nghỉ dài']};
+let pi,wk=null,pl0='',pb0='',pqOpen=false,pLastStat=0;
 let pomoHistory=[],phFresh=false; // [{time, type, completed, n: tên phiên, d: số giây}]
 /* Eye care (20-20-20): nhắc nhìn xa mỗi X phút */
 let eyeTimer=0,eyePhase=0,eyeEnd=0; // phase: 0=đang đếm, 1=đang nghỉ 20s
-/* nhịp đếm chạy trong Web Worker để không bị Windows/Chromium làm chậm khi cửa sổ thu nhỏ */
 const stopTick=()=>{clearInterval(pi);if(wk){wk.terminate();wk=null}};
 const startTick=()=>{stopTick();try{wk=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),250)'],{type:'text/javascript'})));wk.onmessage=tick}catch(e){pi=setInterval(tick,250)}};
-/* ghi trạng thái đếm ngược vào state để Glint (cửa sổ khác) đếm theo */
-const psave=x=>{const o=S.pomo||{};S.pomo={m:pm,run,end:endAt,left,total:tot,done,nm:S.pq[0].n||'',fin:o.fin||0,was:o.was||'',mode:pmm,until:untilStr,...x};save()};
 const fmt=s=>(s>=3600?(s/3600|0)+':':'')+String(s%3600/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
 const fmtU=s=>String(Math.max(0,s/3600|0)).padStart(2,'0')+':'+String(s%3600/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
-/* số giây hiển thị của S.pomo cho cả 3 chế độ: dùng chung cho cửa sổ chính, Glint và Widget */
-const pomoSec=p=>p.run?(p.mode==='up'?Math.max(0,Math.floor((Date.now()-p.end)/1000)):Math.max(0,Math.ceil((p.end-Date.now())/1000))):Math.max(0,+p.left||0);
-const pomoTxt=(p,s)=>p.mode==='up'?fmtU(s):fmt(s);
-const pomoStatus=p=>p.run?'Đang chạy':(p.mode==='up'?(+p.left>0?'Tạm dừng':'Sẵn sàng'):(+p.left<+p.total?'Tạm dừng':'Sẵn sàng'));
-function pdraw(){const up=pmm==='up';$('#pt').textContent=up?fmtU(left):fmt(left);$('#pr').style.width=(up?0:100*Math.min(1,tot?left/tot:0))+'%';
-let nm=up?'Bấm giờ':pmm==='until'?'Hẹn đến giờ · '+untilStr:(pm==='focus'?`Focus - ${S.pq[0].n||'phiên '+(done+1)}`:PM[pm][1]);if(nm!==pl0){pl0=nm;$('#pl').textContent=nm}
-const tom=pmm==='until'&&!run&&left>=tot&&(untilTarget()||{}).tomorrow; /* giờ đã qua hôm nay: nói rõ sẽ đếm đến ngày mai */
-const act=run?'Tạm dừng':(up?left>0?'Tiếp tục':'Bắt đầu':left<tot?'Tiếp tục':(tom?'Bắt đầu (đến mai)':'Bắt đầu'));
-const bk=(run?2:left<tot?1:0)+pm+pmm+act;if(bk!==pb0){pb0=bk;$('#ps').replaceChildren(ico(run?'\uE769':'\uE768'),act);$$('#sg button').forEach(b=>b.classList.toggle('on',b.dataset.m===pm));$$('#pmMode button').forEach(b=>b.classList.toggle('on',b.dataset.mm===pmm));$('#pt').closest('.rg').classList.toggle('run',run)}}
-/* giờ kết thúc đã chọn: hôm nay nếu còn ở tương lai, ngược lại là ngày mai */
-function untilTarget(){const m=/^(\d{1,2}):(\d{2})$/.exec(untilStr);if(!m)return null;const hh=+m[1],mi=+m[2];if(hh>23||mi>59)return null;const t=new Date();t.setHours(hh,mi,0,0);const tomorrow=t.getTime()<=Date.now();if(tomorrow)t.setDate(t.getDate()+1);return{ts:t.getTime(),tomorrow}}
-function modeUi(){if(!$('#pmMode'))return;const down=pmm==='down';
- $('#sg').hidden=$('#pk').hidden=$('#pHint').hidden=$('.pomo-time-edit').hidden=!down;
- $('#pcr').hidden=!down;
- const ub=$('#pUntilBox');ub.hidden=pmm!=='until';
- if(pmm==='until'){const t=untilTarget(),w=$('#pUntilWarn'),el=$('#pUntil');if(el&&el.value!==untilStr)el.value=untilStr;
-  if(!t){w.textContent='Nhập giờ kết thúc, ví dụ 15:30';w.className='sub'}
-  else{const at=new Date(t.ts),hh=String(at.getHours()).padStart(2,'0'),mi=String(at.getMinutes()).padStart(2,'0');w.textContent=t.tomorrow?`${hh}:${mi} đã qua hôm nay — sẽ đếm đến ${hh}:${mi} ngày mai.`:`Đếm đến ${hh}:${mi}.`;w.className='sub'+(t.tomorrow?' warn':'')}}
+const pomoIsUp=p=>p.mode==='up'&&p.m==='focus';
+const pomoSec=p=>p.run?(pomoIsUp(p)?Math.max(0,Math.floor((Date.now()-p.end)/1000)):Math.max(0,Math.ceil((p.end-Date.now())/1000))):Math.max(0,+p.left||0);
+const pomoTxt=(p,s)=>pomoIsUp(p)?fmtU(s):fmt(s);
+const pomoStatus=p=>p.run?'Đang chạy':(pomoIsUp(p)?(+p.left>0?'Tạm dừng':'Sẵn sàng'):(+p.left<+p.total?'Tạm dừng':'Sẵn sàng'));
+const pcmd=(c,a=null)=>api('pomo_cmd',c,a).then(snap=>{if(snap)window.pomoSync&&window.pomoSync(snap);return snap});
+
+function pdraw(){
+ const p=S.pomo||{},up=pomoIsUp(p),sec=pomoSec(p),tot=+p.total||0;
+ $('#pt').textContent=up?fmtU(sec):fmt(sec);
+ $('#pr').style.width=(up?0:100*Math.min(1,tot?sec/tot:0))+'%';
+ const ph=p.m||'focus',curName=sname(S.pq[0]);
+ const nm=up?(curName?`Bấm giờ · ${curName}`:'Bấm giờ'):(ph==='focus'?`Focus - ${curName||'phiên '+(+(p.done||0)+1)}`:(PM[ph]?PM[ph][1]:'Nghỉ'));
+ if(nm!==pl0){pl0=nm;$('#pl').textContent=nm}
+ const act=p.run?'Tạm dừng':(up?(sec>0?'Tiếp tục':'Bắt đầu'):(sec<tot?'Tiếp tục':'Bắt đầu'));
+ const bk=(p.run?2:sec<tot?1:0)+ph+(p.mode||'down')+act+(p.round||1)+(p.maxRounds||4);
+ if(bk!==pb0){
+  const hadPrev=pb0!==undefined&&pb0!=='';
+  pb0=bk;
+  $('#ps').replaceChildren(ico(p.run?'\uE769':'\uE768'),act);
+  $$('#sg button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===ph));
+  $$('#pmMode button').forEach(b=>b.classList.toggle('on',b.dataset.mm===(p.mode||'down')));
+  const rg=$('#pt').closest('.rg');
+  rg.classList.toggle('run',!!p.run);
+  if(hadPrev)an(rg,[{opacity:.75,transform:'scale(.975)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
+  const pr=$('#pRound');if(pr)pr.textContent=`· vòng ${p.round||1}/${p.maxRounds||4}`;
+ }
+ if(!up&&$('#pUntil')&&document.activeElement!==$('#pUntil')){
+  const tgt=p.run&&p.end>Date.now()?p.end:Date.now()+sec*1000;
+  const d=new Date(tgt),hhmm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  if($('#pUntil').value!==hhmm)$('#pUntil').value=hhmm;
+  const w=$('#pUntilWarn');if(w)w.textContent=`Kết thúc ~${hhmm}`;
+ }
 }
-function setMode(m,x){fcredit();stopTick();run=false;pm=m;tot=left=dur(m);cr=0;pdraw();psave(x);eyeTimer=0;eyePhase=0}
-function setPomoMode(m){if(pmm===m)return;fcredit();stopTick();run=false;chain=false;cr=0;pmm=m;pm='focus';
- if(m==='until'){if(!untilStr){const d=new Date(Date.now()+36e5);untilStr=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}const t=untilTarget();tot=left=t?Math.max(1,Math.ceil((t.ts-Date.now())/1000)):0}
- else if(m==='up')tot=0,left=0;
- else tot=left=dur('focus');
- pl0=pb0='';modeUi();pdraw();psave();eyeTimer=0;eyePhase=0}
-const pgo=()=>{if(pmm==='until'&&(left>=tot||!tot)){const t=untilTarget();if(!t){note('#pUntil','Chưa nhập giờ','Nhập giờ kết thúc, ví dụ 15:30','err');return}tot=left=Math.max(1,Math.ceil((t.ts-Date.now())/1000));cr=0;if(t.tomorrow)toast('Đang đếm đến '+untilStr+' ngày mai','Giờ này đã qua hôm nay nên hẹn sang ngày mai.')}
- if(pmm==='up'&&!left)cr=0;run=true;endAt=pmm==='up'?Date.now()-left*1000:Date.now()+left*1000;startTick();pdraw();psave();eyeTimer=0;eyePhase=0};
-function tick(){if(pmm==='up'){const n=Math.max(0,Math.floor((Date.now()-endAt)/1000));if(n===left)return;left=n;fcredit();if(left%5===0)statPaint();if(left&&left%60===0)save();pdraw();eyeTick();return}
- const n=Math.max(0,Math.ceil((endAt-Date.now())/1000));if(n===left)return;left=n;if(pmm==='until'){fcredit();if(left%5===0)statPaint();if(left&&left%60===0)save();left?pdraw():finishUntil();eyeTick();return}if(pm==='focus'){fcredit();if(left%5===0)statPaint();if(left&&left%60===0)save()}left?pdraw():finish();eyeTick()}
+
+function modeUi(){
+ if(!$('#pmMode'))return;
+ const p=S.pomo||{},down=(p.mode||'down')==='down',up=pomoIsUp(p);
+ const showPop=(el,show)=>{const was=el.hidden;el.hidden=!show;if(was&&show)an(el,[{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'})};
+ $('#sg').hidden=!down;
+ $('#pPresets').hidden=!down;
+ showPop($('#pTimeEdit'),down&&(p.preset==='custom'));
+ $('#pUntilBox').hidden=!down;
+ $('#pFixEndRow').hidden=!down;
+ $('#pqARow').hidden=!down;
+ $('#pTaskDoneBtn').hidden=!up;
+ showPop($('#pFlowBreakBtn'),up&&secWorkedOrLeft(p)>0);
+ $('#pk').hidden=up;
+ $$('#pPresets button').forEach(b=>b.classList.toggle('on',b.dataset.pr===(p.preset||'25/5')));
+ $('#pFixEnd').checked=!!p.fixEnd;
+ $('#pqA').checked=!!S.pa;
+ $('#pAutoTick').checked=!!p.autoTick;
+ const qbtn=$('#pqPlanBtn');if(qbtn)qbtn.hidden=!down;
+ const qwrap=$('#pqWrap');if(qwrap)showPop(qwrap,down&&pqOpen);
+ const pcr=$('#pcr');if(pcr)pcr.hidden=up&&!(p.pendingConfirm&&p.pendingConfirm.tasks&&p.pendingConfirm.tasks.length);
+ const qt=$('#pqQuick');if(qt)qt.hidden=up;
+ const tv=$('#pvTimer');if(tv)tv.classList.toggle('one',up);
+}
+const secWorkedOrLeft=p=>p.run?Math.max(0,Math.floor((Date.now()-p.end)/1000)):Math.max(0,+p.left||0);
+
+function tick(){
+ const p=S.pomo||{};
+ if(!p.run)return;
+ pdraw();
+ eyeTick();
+ if(pomoIsUp(p)){
+  const btn=$('#pFlowBreakBtn');if(btn)btn.hidden=pomoSec(p)<=0;
+ }
+ if(Date.now()-pLastStat>=5000){
+  pLastStat=Date.now();
+  api('pomo_state').then(snap=>{if(snap){if(snap.stats)S.stats=snap.stats;statPaint()}});
+ }
+}
 
 function eyeTick(){
   const E=S.eye||{on:true,interval:20,duration:20};
@@ -1174,25 +1258,59 @@ function eyeTick(){
 function eyeNotify(){
   const title='👀 Nghỉ mắt 20-20-20';
   const body='Hãy nhìn xa 20 giây để mắt được nghỉ nhé!';
-  if(isIsland){ // Glint đang bật: dùng toast app rồi mờ dần
-    toast(title,body);
-  }else{ // Glint tắt: dùng thông báo Windows
-    api('notify',title,body);
-  }
+  if(isIsland)toast(title,body);
+  else api('notify',title,body);
 }
-function finish(){stopTick();fcredit();const was=pm;let more=false,nm='';if(was==='focus'){nm=sname(S.pq[0]);done++;more=S.pq.length>1;chain=more;taskDone();statAdd()}chime();
-pomoHistory.unshift({time:Date.now(),type:was,completed:true,n:nm,d:tot});if(pomoHistory.length>2000)pomoHistory.length=2000;phFresh=true;an($('#pt').closest('.rg'),[{transform:'scale(1)'},{transform:'scale(1.05)'},{transform:'scale(1)'}],{duration:600});
-const nx=was==='focus'?(more&&!S.pa?'focus':'short'):'focus',auto=chain,
-T=was==='focus'?'Hết giờ tập trung':'Hết giờ nghỉ',B=was==='focus'?(more?(S.pa?'Nghỉ một chút rồi sang việc tiếp theo.':'Sang việc tiếp theo.'):'Nghỉ một chút nhé.'):(auto?'Sang việc tiếp theo.':'Sẵn sàng cho phiên tiếp theo.');toast(T,B);
-if(S.nt)api('notify',T,B);
-if(!(auto&&nx==='focus')&&(document.hidden||!document.hasFocus()))api('front');
-setMode(nx,auto?{fin:0,was:''}:{fin:Date.now(),was});if(auto)pgo();renderPomoHistory()}
-/* Hết giờ hẹn: tính như một phiên Focus xong, nhưng đứng ở 00:00 chứ không tự chuyển sang nghỉ */
-function finishUntil(){stopTick();fcredit();done++;taskDone();statAdd();chime();
- pomoHistory.unshift({time:Date.now(),type:'focus',completed:true,n:sname(S.pq[0])||'',d:tot});if(pomoHistory.length>2000)pomoHistory.length=2000;phFresh=true;
+
+window.pomoSync=snap=>{
+ if(!snap)return;
+ const prevRun=(S.pomo||{}).run;
+ if(snap.pomo)S.pomo=snap.pomo;
+ if(snap.pt){S.pt=snap.pt;PM.focus[0]=snap.pt.focus;PM.short[0]=snap.pt.short;PM.long[0]=snap.pt.long}
+ if(snap.pq)S.pq=snap.pq;
+ if(snap.pa!==undefined)S.pa=!!snap.pa;
+ if(snap.stats)S.stats=snap.stats;
+ if(snap.pomoHistory){pomoHistory=snap.pomoHistory;renderPomoHistory()}
+ if(S.pomo.run&&!prevRun)startTick();
+ else if(!S.pomo.run&&prevRun)stopTick();
+ labels();modeUi();pdraw();taskPaint();statPaint();renderConfirmBox();
+};
+
+window.pomoOnFinish=snap=>{
+ window.pomoSync(snap);
+ chime();
+ phFresh=true;
+ renderPomoHistory();
  an($('#pt').closest('.rg'),[{transform:'scale(1)'},{transform:'scale(1.05)'},{transform:'scale(1)'}],{duration:600});
- const T='Hết giờ',B='Đã đến '+untilStr;toast(T,B);if(S.nt)api('notify',T,B);if(document.hidden||!document.hasFocus())api('front');
- run=false;tot=left=0;cr=0;pdraw();psave({fin:Date.now(),was:'focus'});renderPomoHistory()}
+ const was=(snap&&snap.pomo&&snap.pomo.was)||'focus';
+ toast(was==='focus'?'Hết giờ tập trung':'Hết giờ nghỉ',was==='focus'?'Nghỉ một chút nhé.':'Sẵn sàng cho phiên tiếp theo.');
+ if(!(S.pa&&was==='focus')&&(document.hidden||!document.hasFocus()))api('front');
+};
+
+window.pomoReloadNotes=async()=>{
+ try{
+  const o=mig(JSON.parse(await api('load')||'{}'));
+  if(o.notes){S.notes=o.notes;if(cur)renderNote();renderList();taskPaint()}
+ }catch(e){}
+};
+
+function renderConfirmBox(){
+ const box=$('#pConfirmBox');if(!box)return;
+ const pc=(S.pomo||{}).pendingConfirm;
+ if(!pc||!Array.isArray(pc.tasks)||!pc.tasks.length){box.hidden=true;box.replaceChildren();return}
+ const wasHidden=box.hidden;
+ box.hidden=false;
+ if(wasHidden)an(box,[{opacity:0,transform:'translateY(-8px) scale(.98)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'});
+ const cbs=pc.tasks.map(t=>h('input',{type:'checkbox',checked:true}));
+ box.replaceChildren(
+  h('b',0,'Việc nào đã xong?'+(pc.sessionName?` (${pc.sessionName})`:'')),
+  ...pc.tasks.map((t,idx)=>h('label',0,cbs[idx],h('span',0,t.t))),
+  h('div',{class:'pc-acts'},
+   h('button',{class:'btn',onclick:()=>pcmd('confirm_tasks',{dismiss:true})},'Chưa xong'),
+   h('button',{class:'btn pri',onclick:()=>pcmd('confirm_tasks',{checked:cbs.map(c=>c.checked)})},'Xác nhận')
+  )
+ );
+}
 function chime(){const c=ctx(),t=c.currentTime;[[880,0],[1174.66,.35],[1567.98,.7]].forEach(([f,d])=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.18,t+d+.03);g.gain.exponentialRampToValueAtTime(.0001,t+d+1.4);o.connect(g).connect(c.destination);o.start(t+d);o.stop(t+d+1.5)})}
 let tt;function toast(a,b){$('#tt').textContent=a;$('#tbd').textContent=b;$('#ts').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('#ts').classList.remove('show'),6000)}
 /* Thông báo tại chỗ: hiện ngay dưới ô/nút vừa thao tác, tự mất sau vài giây. anchor: phần tử, selector hoặc hàm trả về phần tử; không thấy phần tử thì dùng thông báo chung. kind: ok | err | info */
@@ -1202,7 +1320,8 @@ function note(anchor,a,b,kind){requestAnimationFrame(()=>{
  if(!r||(!r.width&&!r.height)){toast(a,b||'');return}
  kind=kind==='err'||kind==='info'?kind:'ok';
  if(ntEl)ntEl.remove();clearTimeout(ntT);
- const n=ntEl=h('div',{class:'inote '+kind,role:'status'},h('i',0,kind==='err'?'✕':kind==='info'?'i':'✓'),h('div',0,h('b',0,a),b&&h('span',0,b)));
+ const ic=h('i',{class:'ic'+(kind==='err'?' err':kind==='info'?' info':''),'aria-hidden':'true'},kind==='err'?'✕':kind==='info'?'i':'✓');
+  const n=ntEl=h('div',{class:'inote '+kind,role:'status'},ic,h('div',0,h('b',0,a),b&&h('span',0,b)));
  document.body.append(n);
  const w=n.offsetWidth,hh=n.offsetHeight;let x=Math.max(12,Math.min(r.left,innerWidth-w-12)),y=r.bottom+8;
  if(y+hh>innerHeight-12&&r.top-hh-8>12)y=r.top-hh-8;
@@ -1226,7 +1345,7 @@ const F=L.filter(e=>e.type==='focus'),sec=F.reduce((a,e)=>a+(e.d||0),0);
 $('#phS').textContent=L.length?`${L.length} kết quả · ${F.length} phiên Focus${sec?' · '+fmt(sec):''}${L.length>300?' · hiện 300 mới nhất':''}`:'Không có phiên nào khớp';
 let day='';$('#phL').replaceChildren(...L.slice(0,300).flatMap(e=>{const d=new Date(e.time).toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'}),o=[];if(d!==day){day=d;o.push(h('div',{class:'ph-d'},d))}o.push(phRow(e,false));return o}))}
 /* Tab con trong Pomodoro: Hẹn giờ / Lịch sử */
-function pomoTab(t){$$('#pTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('#pvTimer').hidden=t!=='timer';const hv=$('#pvHist');hv.hidden=t!=='hist';const sv=$('#pvStats');sv.hidden=t!=='stats';if(t==='stats'){statCharts();an(sv,[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:240})}if(t==='hist'){renderPomoHistory();an(hv,[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:240})}}
+function pomoTab(t){$$('#pTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));const tv=$('#pvTimer'),hv=$('#pvHist'),sv=$('#pvStats');tv.hidden=t!=='timer';hv.hidden=t!=='hist';sv.hidden=t!=='stats';if(t==='timer')an(tv,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});if(t==='stats'){statCharts();an(sv,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'})}if(t==='hist'){renderPomoHistory();an(hv,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'})}}
 $$('#pTabs button').forEach(b=>b.onclick=()=>pomoTab(b.dataset.t));$$('#stR button').forEach(b=>b.onclick=()=>{stRange=+b.dataset.r;$$('#stR button').forEach(x=>x.classList.toggle('on',x===b));statCharts()});
 let pht;$('#phQ').oninput=()=>{clearTimeout(pht);pht=setTimeout(phFind,150)};$('#phR').onchange=$('#phT').onchange=phFind;
 
@@ -1239,44 +1358,49 @@ const todoList=()=>{const out=[];S.notes.forEach(n=>(n.b||'').split('\n').forEac
 const sname=it=>it.n||it.k.filter(Boolean).map(t=>t.t).join(' · '); /* tên phiên; chưa đặt thì lấy tên các việc gắn vào */
 let pqNew=-1,pqLock=0,pqRow=null; /* chỉ việc vừa thêm mới có hiệu ứng hiện ra */
 const dur=m=>m==='focus'?(S.pq[0].s||PM.focus[0]):PM[m][0];
-function taskPaint(){const box=$('#pq');if(!box)return;const T=todoList(),val=t=>t?t.id+'|'+t.t:'';
-S.pq.forEach(it=>it.k=it.k.map(t=>t&&T.some(x=>x.id===t.id&&x.t===t.t)?t:null));
-const fx=[];box.replaceChildren(...S.pq.map((it,n)=>{
-const nin=h('input',{class:'pq-n',value:it.n||'',placeholder:'Việc '+(n+1),maxLength:40,autocomplete:'off',title:'Đặt tên cho phiên này (tên hiện trong lịch sử)'});
-nin.onchange=()=>{it.n=nin.value.replace(/[\r\n]+/g,' ').trim().slice(0,40);nin.value=it.n;if(n===0)pdraw();psave()};
-nin.onkeydown=e=>{if(e.key==='Enter')nin.blur()};
-const ti=h('input',{class:'pq-t',value:it.s?fmt(it.s):'',placeholder:fmt(PM.focus[0]),inputMode:'numeric',autocomplete:'off',title:'Thời gian của việc này (để trống = theo ô Focus)'});
-ti.onchange=()=>{const v=ti.value.trim()?parseT(ti.value):0;if(v===null){ti.classList.add('bad');ti.value=it.s?fmt(it.s):'';setTimeout(()=>ti.classList.remove('bad'),900);return}
-it.s=v;ti.value=v?fmt(v):'';if(n===0&&pm==='focus'&&!run&&left===tot){tot=left=dur('focus');pdraw()}psave()};
-ti.onkeydown=e=>{if(e.key==='Enter')ti.blur()};
-const rows=it.k.map((t,j)=>{const sel=h('select',{class:'sel',title:t?t.t:''},h('option',{value:''},T.length?'Không gắn việc nào':'Chưa có việc cần làm nào'),...T.map(x=>h('option',{value:val(x),title:x.t+' — '+x.nt},cut(x.t,40)+' — '+cut(x.nt,16))));
-sel.value=val(t);
-sel.onchange=()=>{const v=sel.value,q=v.indexOf('|');it.k[j]=v?{id:+v.slice(0,q),t:v.slice(q+1)}:null;save();taskPaint()};
-const r=h('div',{class:'pq-r'},sel,it.k.length>1&&h('button',{class:'btn pq-x',title:'Bỏ việc này',onclick:()=>{if(pqLock)return;pqLock=1;it.k.splice(j,1);save();lsFx(r,true).then(()=>{pqLock=0;taskPaint()})}},ico('\uE711')));if(pqRow&&pqRow.it===it&&pqRow.j===j)fx.push(r);return r});
-const el=h('div',{class:'pq-i'},h('div',{class:'pq-h'},nin,ti,n>0&&h('button',{class:'btn pq-x',title:'Xóa việc này',onclick:()=>{if(pqLock)return;const k=S.pq.indexOf(it);if(k<1)return;pqLock=1;S.pq.splice(k,1);save();lsFx(el,true).then(()=>{pqLock=0;taskPaint()})}},ico('\uE74D'))),
-...rows,h('button',{class:'btn',onclick:()=>{if(pqLock)return;it.k.push(null);pqRow={it,j:it.k.length-1};taskPaint()}},ico('\uE710'),'Gắn thêm việc vào phiên này'));if(n===pqNew)fx.push(el);return el}));
-pqNew=-1;pqRow=null;fx.forEach(e=>{e.scrollIntoView({block:'nearest'});lsFx(e,false)});$('#pqA').checked=!!S.pa;$('#pTaskT').textContent=S.pq[0].k.filter(Boolean).map(t=>t.t).join(' · ')}
-$('#pqAdd').onclick=()=>{if(S.pq.length>=10){note('#pqAdd','Tối đa 10 việc','Hãy chạy xong hoặc xóa bớt việc.','err');return}S.pq.push({k:[null],s:0,n:''});pqNew=S.pq.length-1;save();taskPaint()};
-$('#pqA').onchange=e=>{S.pa=e.target.checked;save()};
-function taskDone(){const it=S.pq[0],ds=[],ch=new Set();
-it.k.forEach(t=>{if(!t)return;const n=S.notes.find(x=>x.id===t.id);if(!n)return;
-const L=n.b.split('\n'),k=L.findIndex(l=>/^\s*[-*]\s\[ \]\s/.test(l)&&l.replace(/^\s*[-*]\s\[ \]\s*/,'')===t.t);
-if(k<0)return;L[k]=L[k].replace('[ ]','[x]');n.b=L.join('\n');n.u=Date.now();ds.push(t.t);ch.add(n.id)});
-if(S.pq.length>1)S.pq.shift();else S.pq[0]={k:[null],s:it.s,n:''};
-save();if(ch.has(cur))renderNote();if(ds.length)renderList();taskPaint();
-if(ds.length)toast(ds.length>1?'Đã xong '+ds.length+' việc':'Đã xong việc',ds.join(' · '))}
-/* Thống kê: {ngày: {n: số phiên, m: số phút}} — lưu trực tiếp trong state.json, không cần file riêng */
-/* Giờ Focus tính theo thời gian Pomodoro đã chạy thật (st.t, giây), cộng dần mỗi giây, không đợi xong phiên; st.m là số phút cũ từ bản trước. cr = số giây của phiên hiện tại đã cộng */
-function fcredit(){const up=pmm==='up';if(!up&&pm!=='focus')return;const d=up?left-cr:tot-left-cr;if(d<=0)return;cr+=d;if(!S.stats)S.stats={};const k=dkey(new Date()),st=S.stats[k]||(S.stats[k]={n:0,m:0});st.t=(st.t||0)+d}
-function statAdd(){if(!S.stats)S.stats={};const k=dkey(new Date()),st=S.stats[k]||(S.stats[k]={n:0,m:0});
-st.n++;
-const ks=Object.keys(S.stats).sort();if(ks.length>400)delete S.stats[ks[0]];statPaint()}
-function statPaint(){const st=S.stats||{},t=st[dkey(new Date())]||{n:0,m:0},d=new Date();
-if(!(st[dkey(d)]||{}).n)d.setDate(d.getDate()-1); /* hôm nay chưa có phiên thì tính chuỗi tới hôm qua */
-let streak=0;while((st[dkey(d)]||{}).n){streak++;d.setDate(d.getDate()-1)}
-const mon=new Date();mon.setHours(0,0,0,0);mon.setDate(mon.getDate()-((mon.getDay()+6)%7)); /* tuần bắt đầu thứ Hai */
-let wk=0;for(const k in st){const p=k.split('-');if(new Date(+p[0],+p[1]-1,+p[2])>=mon)wk+=(st[k].m||0)+(st[k].t||0)/60}
-$('#stN').textContent=t.n;$('#stS').textContent=streak;$('#stH').textContent=(wk/60).toFixed(wk<600?2:1).replace('.',',');if(!$('#pvStats').hidden&&Date.now()-stLast>4000)statCharts()}
+function taskPaint(){
+ const T=todoList(),val=t=>t?t.id+'|'+t.t:'';
+ S.pq.forEach(it=>it.k=it.k.map(t=>t&&T.some(x=>x.id===t.id&&x.t===t.t)?t:null));
+ const qSel=$('#pQuickSel');
+ if(qSel){
+  qSel.replaceChildren(h('option',{value:''},T.length?'Gắn việc từ ghi chú...':'Chưa có việc cần làm nào'),...T.map(x=>h('option',{value:val(x),title:x.t+' — '+x.nt},cut(x.t,34)+' — '+cut(x.nt,14))));
+ }
+ const aBox=$('#pActiveBox');
+ if(aBox){
+  const active=(S.pq[0]&&S.pq[0].k||[]).filter(Boolean);
+  if(!active.length){
+   aBox.replaceChildren(h('div',{class:'sub',style:'font-size:12px'},'Chưa gắn việc nào cho phiên này.'));
+  }else{
+   aBox.replaceChildren(...active.map(t=>h('div',{class:'pomo-active-chip'},h('span',{title:t.t},t.t),h('button',{class:'btn pq-x',title:'Bỏ việc này',onclick:()=>{const idx=S.pq[0].k.indexOf(t);if(idx>=0){S.pq[0].k.splice(idx,1);if(!S.pq[0].k.length)S.pq[0].k.push(null);pcmd('set_pq',S.pq)}}},ico('\uE711')))));
+  }
+ }
+ const box=$('#pq');if(!box)return;
+ const fx=[];box.replaceChildren(...S.pq.map((it,n)=>{
+ const nin=h('input',{class:'pq-n',value:it.n||'',placeholder:'Phiên '+(n+1),maxLength:40,autocomplete:'off',title:'Đặt tên cho phiên này (tên hiện trong lịch sử)'});
+ nin.onchange=()=>{it.n=nin.value.replace(/[\r\n]+/g,' ').trim().slice(0,40);nin.value=it.n;pcmd('set_pq',S.pq)};
+ nin.onkeydown=e=>{if(e.key==='Enter')nin.blur()};
+ const ti=h('input',{class:'pq-t',value:it.s?fmt(it.s):'',placeholder:fmt(PM.focus[0]),inputMode:'numeric',autocomplete:'off',title:'Thời gian của phiên này (để trống = theo cài đặt Focus)'});
+ ti.onchange=()=>{const v=ti.value.trim()?parseT(ti.value):0;if(v===null){ti.classList.add('bad');ti.value=it.s?fmt(it.s):'';setTimeout(()=>ti.classList.remove('bad'),900);return}
+ it.s=v;ti.value=v?fmt(v):'';pcmd('set_pq',S.pq)};
+ ti.onkeydown=e=>{if(e.key==='Enter')ti.blur()};
+ const rows=it.k.map((t,j)=>{const sel=h('select',{class:'sel',title:t?t.t:''},h('option',{value:''},T.length?'Không gắn việc nào':'Chưa có việc cần làm nào'),...T.map(x=>h('option',{value:val(x),title:x.t+' — '+x.nt},cut(x.t,40)+' — '+cut(x.nt,16))));
+ sel.value=val(t);
+ sel.onchange=()=>{const v=sel.value,q=v.indexOf('|');it.k[j]=v?{id:+v.slice(0,q),t:v.slice(q+1)}:null;pcmd('set_pq',S.pq)};
+ const r=h('div',{class:'pq-r'},sel,it.k.length>1&&h('button',{class:'btn pq-x',title:'Bỏ việc này',onclick:()=>{if(pqLock)return;pqLock=1;it.k.splice(j,1);lsFx(r,true).then(()=>{pqLock=0;pcmd('set_pq',S.pq)})}},ico('\uE711')));if(pqRow&&pqRow.it===it&&pqRow.j===j)fx.push(r);return r});
+ const el=h('div',{class:'pq-i'},h('div',{class:'pq-h'},nin,ti,n>0&&h('button',{class:'btn pq-x',title:'Xóa phiên này',onclick:()=>{if(pqLock)return;const k=S.pq.indexOf(it);if(k<1)return;pqLock=1;S.pq.splice(k,1);lsFx(el,true).then(()=>{pqLock=0;pcmd('set_pq',S.pq)})}},ico('\uE74D'))),
+ ...rows,h('button',{class:'btn',onclick:()=>{if(pqLock)return;it.k.push(null);pqRow={it,j:it.k.length-1};taskPaint()}},ico('\uE710'),'Gắn thêm việc vào phiên này'));if(n===pqNew)fx.push(el);return el}));
+ pqNew=-1;pqRow=null;fx.forEach(e=>{e.scrollIntoView({block:'nearest'});lsFx(e,false)});$('#pTaskT').textContent=S.pq[0].k.filter(Boolean).map(t=>t.t).join(' · ')
+}
+$('#pQuickAdd').onclick=()=>{const sel=$('#pQuickSel'),v=sel&&sel.value;if(!v)return;const q=v.indexOf('|'),item={id:+v.slice(0,q),t:v.slice(q+1)};const k=S.pq[0].k;if(!k.some(x=>x&&x.id===item.id&&x.t===item.t)){const emp=k.indexOf(null);if(emp>=0)k[emp]=item;else k.push(item);pcmd('set_pq',S.pq)}sel.value=''};
+$('#pqPlanBtn').onclick=()=>{pqOpen=!pqOpen;$('#pqPlanBtn').classList.toggle('on',pqOpen);modeUi()};
+$('#pqAdd').onclick=()=>{if(S.pq.length>=10){note('#pqAdd','Tối đa 10 phiên','Hãy chạy xong hoặc xóa bớt phiên.','err');return}S.pq.push({k:[null],s:0,n:''});pqNew=S.pq.length-1;pcmd('set_pq',S.pq)};
+$('#pqA').onchange=e=>pcmd('set_opts',{autoNext:e.target.checked});
+$('#pFixEnd').onchange=e=>pcmd('set_opts',{fixEnd:e.target.checked});
+$('#pAutoTick').onchange=e=>pcmd('set_opts',{autoTick:e.target.checked});
+/* Thống kê: {ngày: {n: số phiên, m: số phút, t: số giây thực tế}} */
+function statPaint(){const st=S.stats||{},t=st[dkey(new Date())]||{n:0,m:0,t:0},min=Math.round(((t.m||0)*60+(t.t||0))/60);
+ const sum=$('#pTodaySum');if(sum)sum.textContent=`Hôm nay: ${t.n||0} phiên · ${min} phút`;
+ if(!$('#pvStats').hidden&&Date.now()-stLast>4000)statCharts()}
 
 /* Thống kê dạng biểu đồ: vẽ từ S.stats bằng SVG/CSS thuần, không ghi thêm dữ liệu. Giây tập trung trong ngày = m*60 (bản cũ) + t */
 let stRange=7,stLast=0;
@@ -1310,14 +1434,15 @@ let best=0,run=0,pv=null;Object.keys(st).filter(k=>(st[k]||{}).n>0).sort().forEa
 $('#stLs').textContent=best}
 
 /* chỉnh thời gian từng chế độ: nhập "25" (phút) hoặc "25:30" (phút:giây), tối thiểu 1 giây, tối đa 180 phút */
-const TK={tF:'focus',tS:'short'};
+const TK={tF:'focus',tS:'short',tL:'long'};
 const parseT=v=>{const m=v.trim().replace(/[.,;]/g,':').match(/^(\d{1,3})(?::(\d{1,2}))?(?::(\d{1,2}))?$/);if(!m||(m[2]!==undefined&&+m[2]>59)||(m[3]!==undefined&&+m[3]>59))return null;return Math.min(10800,Math.max(1,m[3]!==undefined?m[1]*3600+m[2]*60+ +m[3]:m[2]===undefined?m[1]*60:m[1]*60+ +m[2]))};
 const lab=s=>s%60?fmt(s):s/60+' phút';
-function labels(){const b=$$('#sg button');b.forEach(x=>x.textContent=PM[x.dataset.m][1]);Object.entries(TK).forEach(([id,k])=>$('#'+id).value=fmt(PM[k][0]))}
-Object.entries(TK).forEach(([id,k])=>{const el=$('#'+id);
+function labels(){Object.entries(TK).forEach(([id,k])=>{const el=$('#'+id);if(el&&document.activeElement!==el)el.value=fmt(PM[k][0])});const rEl=$('#tR');if(rEl&&document.activeElement!==rEl)rEl.value=String((S.pomo&&S.pomo.maxRounds)||4)}
+Object.entries(TK).forEach(([id,k])=>{const el=$('#'+id);if(!el)return;
 el.onchange=()=>{const v=parseT(el.value);if(v===null){el.classList.add('bad');el.value=fmt(PM[k][0]);setTimeout(()=>el.classList.remove('bad'),900);return}
-S.pt[k]=PM[k][0]=v;if(pm===k&&!run&&left===tot)tot=left=dur(k);labels();pdraw();psave();taskPaint()};
+pcmd('set_times',{[k]:v})};
 el.onkeydown=e=>{if(e.key==='Enter')el.blur()}});
+if($('#tR')){$('#tR').onchange=()=>{const n=Math.max(1,Math.min(12,parseInt($('#tR').value,10)||4));$('#tR').value=n;pcmd('set_times',{maxRounds:n})};$('#tR').onkeydown=e=>{if(e.key==='Enter')$('#tR').blur()}}
 
 /* Thanh bên Widget: Đợt 1 + Đợt 2 + Nhiều trang + Kéo thả + Đổi cỡ + Templates */
 const SB_CMDS=[['pomo_toggle','Bắt đầu / Tạm dừng Pomodoro'],['pomo_skip','Bỏ qua phiên Pomodoro'],['music_play','Phát / Tạm dừng nhạc'],['music_next','Bài tiếp theo'],['music_prev','Bài trước'],['note_add','Ghi chú mới'],['main_toggle','Mở Focus Wind'],['pomo_open','Mở trang Pomodoro']];
@@ -1428,12 +1553,15 @@ function renderSbGrid(box,items,isEd,onClick,med,onSwap){
    el.append(h('div',{class:'sb-mu-t'},h('b',{'data-sb-mt':1},h('i',{class:'mq'},t)),h('span',{'data-sb-ma':1},h('i',{class:'mq'},ar))),
     !isEd&&h('div',{class:'sb-acts-m'},hh>=2&&h('button',{class:'sb-btn',title:'Bài trước',onclick:e=>{e.stopPropagation();api('key','prev')}},ico('\uE892')),h('button',{class:'sb-btn',title:'Phát / Tạm dừng',onclick:e=>{e.stopPropagation();api('key','play')}},ico(med&&med.playing?'\uE769':'\uE768')),h('button',{class:'sb-btn',title:'Bài tiếp',onclick:e=>{e.stopPropagation();api('key','next')}},ico('\uE893'))))}
   else if(it.type==='ambient'){el.classList.add('sb-amb');const keys=[['rain','🌧️','Mưa'],['lofi','🎧','Lofi'],['fire','🔥','Lửa']];
-   el.append(h('div',{class:'sb-wh'},h('span',0,'Âm thanh nền')),...keys.map(([k,ic,nm])=>{const v=(S.amb&&S.amb[k])||{on:false,v:50};return h('div',{class:'sb-amb-r'},h('button',{type:'button',class:v.on?'on':'',title:nm,onclick:e=>{e.stopPropagation();if(!isEd)api('amb_cmd','toggle',k,0)}},ic),h('input',{type:'range',min:0,max:100,value:v.v||50,disabled:isEd,onclick:e=>e.stopPropagation(),oninput:e=>{if(!isEd)api('amb_cmd','vol',k,+e.target.value)}}))}))}
+   el.append(h('div',{class:'sb-wh'},h('span',0,'Âm thanh nền')),...keys.map(([k,ic,nm])=>{const st=()=>{S.amb=S.amb||{};return S.amb[k]||(S.amb[k]={on:false,v:50})};let v=st();
+     const btn=h('button',{type:'button',class:v.on?'on':'',title:nm,onclick:e=>{e.stopPropagation();if(isEd)return;v=st();v.on=!v.on;btn.classList.toggle('on',v.on);api('amb_cmd','toggle',k,0)}},ic);
+     const rng=h('input',{type:'range',min:0,max:100,value:v.v||50,disabled:isEd,onclick:e=>e.stopPropagation(),oninput:e=>{if(isEd)return;v=st();v.v=+e.target.value;if(!v.on){v.on=true;btn.classList.add('on')}api('amb_cmd','vol',k,v.v)}});
+     return h('div',{class:'sb-amb-r'},btn,rng)}))}
   else if(it.type==='todo'){el.classList.add('sb-todo');const todos=sbTodos().slice(0,hh>=3?8:4);
    el.append(h('div',{class:'sb-wh'},h('span',0,'To-do từ ghi chú'),h('span',0,todos.length?todos.length+' việc':'Xong')),
     h('div',{class:'sb-todo-l'},...(todos.length?todos.map(td=>h('label',{class:'sb-todo-i',onclick:e=>e.stopPropagation()},h('input',{type:'checkbox',disabled:isEd,onchange:e=>{if(!isEd){api('todo_toggle',td.nid,td.line,e.target.checked);e.target.closest('.sb-todo-i').style.opacity=e.target.checked?'.4':''}}}),h('span',0,td.text))):[h('span',{class:'sub',style:'font-size:11px;opacity:.6'},'Không còn việc chưa tick')])))}
-  else if(it.type==='countdown'){el.classList.add('sb-cd');const tgt=it.date?new Date(it.date+'T00:00:00'):null,diff=tgt?Math.ceil((tgt-new Date().setHours(0,0,0,0))/864e5):null;
-   el.append(h('b',0,diff===null?'--':diff>0?diff+' ngày':diff===0?'Hôm nay!':'Đã qua'),h('span',0,it.title||'Sự kiện'))}
+  else if(it.type==='countdown'){el.classList.add('sb-cd');const tgt=it.date?new Date(it.date+'T00:00:00'):null,diff=tgt?Math.ceil((tgt-new Date().setHours(0,0,0,0))/864e5):null,tiny=w===1&&hh===1;
+   if(diff===null){el.classList.add('mt');el.append(h('span',{class:'sb-cd-e'},'⏳'),h('span',{class:'sb-cd-l'},tiny?'Trống':'Chưa đặt sự kiện'))}else{el.append(h('b',0,diff>0?diff+' ngày':diff===0?'Hôm nay!':'Đã qua'));if(!(tiny&&!it.title))el.append(h('span',{class:'sb-cd-l'},it.title||(diff>0?'nữa':'Sự kiện')))}}
   else if(it.type==='focus_stats'){el.classList.add('sb-st');const st=sbFocusStats();
    el.append(h('div',{class:'sb-wh'},h('span',0,'Thống kê tập trung')),h('div',{class:'sb-st-g'},
     h('div',{class:'sb-st-c'},h('b',0,st.todayMin+'p'),h('span',0,'Hôm nay')),
@@ -1501,13 +1629,11 @@ const data=()=>{switch(M[i]){
 case'note':{const L=nsort(),j=L.findIndex(x=>x.id===nid),k=j<0?0:j,n=L[k];if(!n)return['\uE70B','Chưa có ghi chú','Mở Focus Wind để tạo ghi chú','','0'];const T=n.b.split('\n').filter(l=>/^\s*[-*]\s\[( |x|X)\]/.test(l)),d=T.filter(l=>/\[[xX]\]/.test(l)).length;return['\uE70B',n.t||'Không tiêu đề',(L.length>1?`${k+1}/${L.length} · `:'')+(T.length?`${d}/${T.length} việc đã xong`:plain(n.b.split('\n').find(x=>x.trim())||'Ghi chú trống')),'',String(L.length)]}
 case'clock':{const d=new Date();return['\uE787',d.toLocaleTimeString('vi-VN',{hour12:false}),d.toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'}),'tm']}
 case'music':return med&&med.title?[med.playing?'eq':'\uE8D6',med.title,(med.src?med.src+' · ':'')+(med.artist||'Không rõ nghệ sĩ'),'',med.playing?'\uE769':'\uE768']:['\uE8D6','Chưa có nhạc đang phát','Mở Spotify, SoundCloud hoặc YouTube',''];
-case'pomo':{const p=S.pomo||{},md=p.mode||'down',ph={focus:'Focus',short:'Nghỉ ngắn',long:'Nghỉ dài'};
-if(p.fin&&Date.now()-p.fin<15000)return['\uE916','Hết giờ!',p.was==='focus'?'Xong phiên Focus, nghỉ một chút nhé':'Hết giờ nghỉ, sẵn sàng tiếp tục','tm','\uE768'];
+case'pomo':{const p=S.pomo||{},up=pomoIsUp(p),ph={focus:'Focus',short:'Nghỉ ngắn',long:'Nghỉ dài'};
+if(p.fin&&Date.now()-p.fin<20000)return['\uE916','Hết giờ!',p.was==='focus'?'Xong phiên Focus, nghỉ hay thêm 5 phút?':'Hết giờ nghỉ, sẵn sàng tiếp tục?','tm','fin:'+(p.was||'focus')];
 const r=pomoSec(p),txt=pomoTxt(p,r),st=pomoStatus(p);
-if(md==='up')return['ring',txt,p.run?'Bấm giờ · đang chạy':'Bấm giờ · '+st,'tm',p.run?'\uE769':'\uE768'];
-if(md==='until')return['ring',txt,p.run?'Hẹn đến giờ · '+(p.until||''):'Hẹn đến giờ · '+st,'tm',p.run?'\uE769':'\uE768'];
-const nm=p.m==='focus'?`Focus · ${p.nm||'phiên '+(p.done+1)}`:ph[p.m];
-// Hiện "Đang tập trung: <tên việc>" khi đang chạy Focus và có gắn việc
+if(up)return['ring',txt,p.run?(p.nm?`Bấm giờ · ${p.nm}`:'Bấm giờ · đang chạy'):'Bấm giờ · '+st,'tm',p.run?'\uE769':'\uE768'];
+const nm=p.m==='focus'?`Focus · ${p.nm||'vòng '+(p.round||1)+'/'+(p.maxRounds||4)}`:ph[p.m];
 if(p.run&&p.m==='focus'&&p.nm){return['ring',txt,`Đang tập trung: ${p.nm}`,'tm','\uE769']}
 return['ring',txt,p.run?nm:(+p.left<+p.total?`Tạm dừng · ${ph[p.m]}`:`Sẵn sàng · ${ph[p.m]}`),'tm',p.run?'\uE769':'\uE768']}
 case'mood':{const m=S.mood||{};return['emo:'+(m.e||'💭'),m.n||'Tâm trạng',m.t||'Mở Focus Wind để viết tâm trạng của bạn','']}
@@ -1528,8 +1654,15 @@ const nnav=()=>h('div',{class:'ctl col'},nb2('\uE70E','Ghi chú trước',-1),nb
 /* ghi chú: nút Thêm -> cửa sổ chính tạo ghi chú mới, hiện lên để gõ; Island nhảy sang ghi chú vừa tạo */
 const nadd=()=>{const b=h('button',{class:'nb pb sm',title:'Thêm ghi chú mới'},ico('\uE710'));b.onclick=async()=>{await api('note_add');setTimeout(async()=>{await pull();const ids=S.notes.map(x=>x.id);if(ids.length){nid=Math.max(...ids);last=null;draw()}},500)};return b};
 /* Pomodoro: nút Bỏ qua -> sang ngay phiên kế tiếp (Focus <-> nghỉ), không tính là hoàn thành */
-const pskip=()=>{const b=h('button',{class:'nb pb sm',title:'Bỏ qua'},ico('\uE893'));b.onclick=async()=>{await api('pomo_skip');setTimeout(pull,300)};return b};
-const ctl=d=>!d[4]?[]:M[i]==='pomo'?[h('div',{class:'ctl'},pbtn(d[4]),pskip())]:M[i]==='music'?[mctl(d[4])]:M[i]==='note'?[h('div',{class:'ctl'},+d[4]>1&&nnav(),nadd())]:[];
+const pskip=()=>{const b=h('button',{class:'nb pb sm',title:'Bỏ qua'},ico('\uE893'));b.onclick=async()=>{await api('pomo_skip');setTimeout(pull,200)};return b};
+const pfinCtl=was=>h('div',{class:'pfin-ctl'},
+ h('button',{class:'nb',title:'Thêm 5 phút',onclick:()=>pcmd('extend_5m').then(()=>setTimeout(pull,150))},'+5p'),
+ was==='focus'?h('button',{class:'nb pb',title:'Bắt đầu nghỉ',onclick:()=>pcmd('start_break').then(()=>setTimeout(pull,150))},'Nghỉ'):h('button',{class:'nb pb',title:'Bắt đầu Focus',onclick:()=>pcmd('start_focus').then(()=>setTimeout(pull,150))},'Focus')
+);
+const ctl=d=>!d[4]?[]:M[i]==='pomo'?(String(d[4]).startsWith('fin:')?[pfinCtl(d[4].slice(4))]:[h('div',{class:'ctl'},pbtn(d[4]),pskip())]):M[i]==='music'?[mctl(d[4])]:M[i]==='note'?[h('div',{class:'ctl'},+d[4]>1&&nnav(),nadd())]:[];
+window.glintPomoFin=()=>{pull().then(()=>{const pk=M.indexOf('pomo');if(pk>=0)goTo(pk)})};
+window.glintPomoSync=snap=>{if(!snap||!snap.pomo)return;S.pomo=snap.pomo;if(snap.stats)S.stats=snap.stats;if(M[i]==='pomo')draw();if(document.body.classList.contains('sb'))sbTick(sbGrid);peekPaint()};
+window.sbAmbWidget=d=>{if(!d)return;S.amb=S.amb||{};const a=S.amb[d.key]||(S.amb[d.key]={on:false,v:50});a.on=!!d.on;if(d.val!=null)a.v=d.val;if(document.body.classList.contains('sb'))sbDraw()}; /* cửa sổ chính đổi sound effect -> Thanh bên Widget cập nhật nút ngay */
 
 function draw(){const d=data(),same=last&&last.every((v,k)=>k===1||v===d[k]);if(last&&same&&d[1]===last[1])return;if(last&&same&&(M[i]==='clock'||M[i]==='pomo')){txb.textContent=d[1];last=d;if(M[i]==='pomo')pring();return}last=d;mount(d)}
 
@@ -1545,7 +1678,11 @@ const pinUi=()=>{const p=$('#gpin');if(!p)return;p.classList.toggle('on',gPin);p
 const gdk=$('#gdk');
 const dockUi=on=>{root.classList.toggle('dock',!!on);if(gdk){const t=on?'Thành viên thuốc nổi (hoặc nhấp đúp)':'Dính mép trên (hoặc nhấp đúp)';gdk.title=t;gdk.setAttribute('aria-label',t)}}; /* nút ở góc trái: dính / thoát mép trên, cùng việc với nhấp đúp */
 const sbGrid=$('#sbGrid'),sbPagesBox=$('#sbPages'),sbPin=$('#sbPin'),sbEdit=$('#sbEdit'),sbQuit=$('#sbQuit');
-const sbDraw=()=>{if(sbPagesBox){const ps=sbPages(),ci=sbCurIdx();sbPagesBox.replaceChildren(...(ps.length>1?ps.map((p,idx)=>h('button',{class:'sb-pg'+(idx===ci?' on':''),onclick:e=>{e.stopPropagation();S.sbp_idx=idx;sbDraw()}},p.name||('T'+(idx+1)))):[]))}
+const sbDraw=()=>{if(sbPagesBox){const ps=sbPages(),ci=sbCurIdx();sbPagesBox.replaceChildren(...(ps.length>1?[
+  h('button',{class:'sb-pg-nav',title:'Trang trước',onclick:e=>{e.stopPropagation();S.sbp_idx=(ci-1+ps.length)%ps.length;sbDraw()}},'‹'),
+  ...ps.map((p,idx)=>h('button',{class:'sb-pg'+(idx===ci?' on':''),onclick:e=>{e.stopPropagation();S.sbp_idx=idx;sbDraw()}},p.name||('T'+(idx+1)))),
+  h('button',{class:'sb-pg-nav',title:'Trang sau',onclick:e=>{e.stopPropagation();S.sbp_idx=(ci+1)%ps.length;sbDraw()}},'›')
+ ]:[]))}
  renderSbGrid(sbGrid,sbCurItems(),false,it=>{if(it.type!=='shortcut')return;if(!it.action){api('run_shortcut','cmd','glint_edit');return}api('run_shortcut',it.action,it.target)},med)};
 const sbPinUi=()=>{if(!sbPin)return;sbPin.classList.toggle('on',gPin);sbPin.title=gPin?'Bỏ ghim Thanh bên':'Ghim Thanh bên (không tự thu gọn)'};
 /* Chuyển Glint ⇄ Thanh bên: (1) trượt từ mép phải + phóng nhẹ, nảy cuối; (2) header và các widget hiện lần lượt. Chỉ chạy khi kiểu hiển thị đổi thật và hiệu ứng đang bật (S.fx) */
@@ -1554,11 +1691,12 @@ const swClr=()=>{clearTimeout(swT);if(swA){swA.cancel();swA=null}};
 window.glintSwOut=()=>{if(!S.fx)return;swClr();swA=root.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.9)'}],{duration:190,easing:'cubic-bezier(.5,0,.8,.4)',fill:'forwards'});swT=setTimeout(swClr,1800)}; /* Python gọi ngay trước khi đổi kiểu Glint <-> Widget: kiểu cũ mờ dần */
 const sbStagger=el0=>{const L=[$('#sbHead'),...sbGrid.children].filter(Boolean),st=Math.min(25,400/L.length),dur=250;L.forEach((e,n)=>{const dl=60+n*st-el0;if(dl+dur<=0)return;sbFxA.push(e.animate([{opacity:0,transform:'scale(.88) translateY(8px)'},{opacity:1,transform:'none'}],{duration:dur,delay:Math.max(0,dl),easing:'cubic-bezier(.2,.9,.3,1.2)',fill:'backwards'}))})};
 const sbFx=on=>{sbFxA.forEach(a=>a.cancel());sbFxA=[];if(!S.fx)return;sbFxT=Date.now();
- if(on){sbFxA.push(root.animate([{opacity:0,transform:'translateX(72px) scale(.92)'},{opacity:1,transform:'translateX(-4px) scale(1.01)',offset:.7},{opacity:1,transform:'none'}],{duration:560,easing:'cubic-bezier(.2,.8,.3,1)'}));sbStagger(0)}
+ if(on){const dir=document.body.classList.contains('sb-left')?-1:1;sbFxA.push(root.animate([{opacity:0,transform:`translateX(${72*dir}px) scale(.92)`},{opacity:1,transform:`translateX(${-4*dir}px) scale(1.01)`,offset:.7},{opacity:1,transform:'none'}],{duration:560,easing:'cubic-bezier(.2,.8,.3,1)'}));sbStagger(0)}
  else sbFxA.push(root.animate([{opacity:0,transform:'translateY(-14px) scale(.88)'},{opacity:1,transform:'translateY(2px) scale(1.01)',offset:.7},{opacity:1,transform:'none'}],{duration:460,easing:'cubic-bezier(.2,.8,.3,1)'}))};
 /* đổi kiểu Glint (gọi từ Python qua glintCfg và từ pull()); sbDraw dựng lại lưới giữa chừng thì chạy lại phần "hiện lần lượt" cho kịp nhịp, không để ô bị bật hiện đột ngột */
 const sbApply=(on,force)=>{const B=document.body,was=B.classList.contains('sb');B.classList.toggle('sb',on);if(on)sbDraw();if(!B.classList.contains('isl'))return;const go=sbInit&&(was!==on||force);sbInit=true;if(go)sbFx(on);else if(on&&S.fx&&sbFxA.length&&Date.now()-sbFxT<700)sbStagger(Date.now()-sbFxT)};
-window.glintCfg=c=>{if(!c)return;gPin=!!c.pin;pinUi();sbPinUi();dockUi(c.dock);sbApply(c.gs==='sidebar',!!c.sw);swClr();root.classList.toggle('peek',!!c.collapsed);root.classList.remove('out')};
+window.glintSbSide=left=>document.body.classList.toggle('sb-left',!!left);
+window.glintCfg=c=>{if(!c)return;gPin=!!c.pin;pinUi();sbPinUi();dockUi(c.dock);window.glintSbSide(c.sb_left);sbApply(c.gs==='sidebar',!!c.sw);swClr();root.classList.toggle('peek',!!c.collapsed);root.classList.remove('out')};
 window.glintDock=on=>dockUi(on);
 window.glintPeek=on=>{root.classList.toggle('peek',!!on);if(on)peekPaint()};
 window.glintOut=(on=true,now=0)=>{if(now)c.style.transition='none';root.classList.toggle('out',!!on);if(now){c.offsetWidth;c.style.transition=''}}; /* Python gọi lúc hiện/ẩn Glint: giấu hoặc hiện chữ mà không hiện dải tab; now=1: đổi ngay, không transition */
@@ -1588,9 +1726,9 @@ let ds=0,dg=0,px=0,py=0,pid=null,wp=0,ck=null;
 /* chỉ bắt đầu kéo khi chuột đã di chuyển >4px lúc đang giữ nút; mọi tình huống mất nút (mất focus, ẩn, pointermove không còn nút) đều nhả ngay */
 const dend=()=>{if(pid!==null){try{root.releasePointerCapture(pid)}catch(e){}pid=null}if(dg){dg=0;root.classList.remove('dr');api('drag_end',ds)}};
 /* Thanh bên: bấm vào nút/widget thì để chính nút nhận cú bấm (nếu giữ chuột ở đây thì cú bấm bị nuốt); Thanh bên không kéo được nên cũng không giữ chuột */
-root.onpointerdown=e=>{const sb=document.body.classList.contains('sb');if(e.button||e.target.closest('.nb,#gdot i,#gpin,#gdk,#gquit')||(sb&&e.target.closest('button,input,label,.sb-tile')))return;pid=e.pointerId;px=e.clientX;py=e.clientY;wp=root.classList.contains('peek');if(!sb)try{root.setPointerCapture(pid)}catch(x){}};
+root.onpointerdown=e=>{const sb=document.body.classList.contains('sb'),pk=root.classList.contains('peek');if(e.button||e.target.closest('.nb,#gdot i,#gpin,#gdk,#gquit')||(sb&&!pk&&e.target.closest('button,input,label,.sb-tile')))return;pid=e.pointerId;px=e.clientX;py=e.clientY;wp=pk;if(!sb||pk)try{root.setPointerCapture(pid)}catch(x){}};
 root.onpointermove=e=>{if(pid===null||e.pointerId!==pid)return;if(!(e.buttons&1)){dend();return}
-if(!dg&&!document.body.classList.contains('sb')&&Math.hypot(e.clientX-px,e.clientY-py)>4){dg=1;root.classList.add('dr');ds=Math.max(ds+1,Date.now());api('drag_start',ds)}};
+const sb=document.body.classList.contains('sb');if(!dg&&(!sb||wp)&&Math.hypot(e.clientX-px,e.clientY-py)>4){dg=1;root.classList.add('dr');ds=Math.max(ds+1,Date.now());api('drag_start',ds)}};
 root.onpointerup=e=>{const k=pid!==null&&!dg&&!wp&&root.classList.contains('dock');dend();if(k){clearTimeout(ck);api('glint_collapse')}}; /* bấm (không kéo) vào thân Glint: thu gọn NGAY, không chờ. Python chỉ thu gọn khi chọn chế độ Bấm. Nhấp đúp nhanh vẫn ăn vì Glint còn to trong lúc đang thu (dblclick huỷ lần thu) */
 root.onpointercancel=root.onlostpointercapture=dend;
 window.addEventListener('blur',dend);document.addEventListener('visibilitychange',()=>{if(document.hidden)dend()});
@@ -1734,17 +1872,16 @@ const addNote=()=>{const n={id:Date.now(),t:'Ghi chú mới',b:'',s:false,u:Date
 $('#nn').onclick=addNote;window.noteAdd=()=>{nav('notes');addNote();api('front')}; /* Island gọi qua Python: mở trang Ghi chú, tạo ghi chú mới, đưa cửa sổ lên trước */
 $('#tourAgain').onclick=()=>{nav('notes');setTimeout(()=>window.tourStart(),180)};
 $$('[data-k]').forEach(b=>{b.title=b.dataset.k==='prev'?'Bài trước':b.dataset.k==='next'?'Bài tiếp':'Phát / Tạm dừng';b.onclick=()=>{if(b.disabled)return;api('key',b.dataset.k);setTimeout(async()=>paintMedia(await api('media')),700)}});
-$$('#sg button').forEach(b=>b.onclick=()=>{chain=false;if(pmm!=='down')return;setMode(b.dataset.m)});
-$$('#pmMode button').forEach(b=>b.onclick=()=>{chain=false;setPomoMode(b.dataset.mm)});
-$('#pUntil').onchange=()=>{const v=$('#pUntil').value;if(/^\d{1,2}:\d{2}$/.test(v)){untilStr=v;if(pmm==='until'&&!run){const t=untilTarget();tot=left=t?Math.max(1,Math.ceil((t.ts-Date.now())/1000)):0;cr=0}pdraw();psave()}modeUi()};
-$('#ps').onclick=()=>{ctx();if(run){run=false;stopTick();pdraw();psave();statPaint()}else pgo()};window.pomoToggle=()=>$('#ps').click(); /* Island gọi qua Python */
+$$('#sg button[data-m]').forEach(b=>b.onclick=()=>pcmd('set_phase',b.dataset.m));
+$$('#pmMode button').forEach(b=>b.onclick=()=>pcmd('set_mode',b.dataset.mm));
+$$('#pPresets button').forEach(b=>b.onclick=()=>pcmd('set_preset',b.dataset.pr));
+$('#pUntil').onchange=()=>{const v=$('#pUntil').value;if(/^\d{1,2}:\d{2}$/.test(v))pcmd('set_until',v)};
+$('#ps').onclick=()=>{ctx();pcmd('toggle')};window.pomoToggle=()=>$('#ps').click();
 window.pomoReset=()=>$('#prs').click();
-$('#prs').onclick=()=>{chain=false;if(pmm==='down'){setMode(pm);return}
- if(pmm==='up'&&left>=60){fcredit();done++;taskDone();statAdd();pomoHistory.unshift({time:Date.now(),type:'focus',completed:true,n:sname(S.pq[0])||'',d:left});if(pomoHistory.length>2000)pomoHistory.length=2000;phFresh=true;renderPomoHistory()}
- stopTick();fcredit();run=false;cr=0;
- if(pmm==='until'){const t=untilTarget();tot=left=t?Math.max(1,Math.ceil((t.ts-Date.now())/1000)):0}else{tot=0;left=0}
- pdraw();psave()}; /* Đặt lại Bấm giờ: lượt đã chạy từ 1 phút trở lên được tính 1 phiên */
-window.pomoSkip=()=>{chain=false;if(pmm!=='down')return;setMode(pm==='focus'?'short':'focus')};$('#pk').onclick=window.pomoSkip; /* Bỏ qua: Focus -> nghỉ ngắn, nghỉ -> Focus; không cộng phiên, không chuông */
+$('#prs').onclick=()=>pcmd('reset');
+window.pomoSkip=()=>pcmd('skip');$('#pk').onclick=window.pomoSkip;
+$('#pTaskDoneBtn').onclick=()=>pcmd('finish_task').then(()=>toast('Đã xong việc','Đã ghi nhận thời gian vào lịch sử'));
+$('#pFlowBreakBtn').onclick=()=>pcmd('flow_break');
 
 const ca=$('#ca'),sI=$('#sI'),sGs=$('#sGs'),sR=$('#sR'),sN=$('#sN'),sFt=$('#sFt'),sW=$('#sW'),sU=$('#sU'),sGh=$('#sGh'),sGhOpen=$('#sGhOpen'),sGhD=$('#sGhD'),sGk=$('#sGk'),P=[gp('gbg','bg1','bg2'),gp('gib','ib1','ib2')];
 /* Trình chỉnh sửa Widget Thanh bên (lưới 6x5, nhiều trang, đổi cỡ, kéo thả, template) */
@@ -1762,10 +1899,11 @@ const wdItems=()=>wdPages()[wdIdx()].items;
 const wdBtn=()=>{const b=$('#sbSave'),d=$('#sbDirty'),r=$('#sbRevert');if(b)b.disabled=!WD.dirty;if(r)r.disabled=!WD.dirty;if(d)d.style.display=WD.dirty?'':'none'};
 const wdTouch=(dirty=true)=>{if(dirty)WD.dirty=true;gSync();api('wd_dirty',WD.dirty)};
 const wdSave=()=>{if(!WD.dirty)return;WD.ps.forEach(p=>sbFit(p.items));S.sbp=JSON.parse(JSON.stringify(WD.ps));S.sbp_idx=wdIdx();S.sb=sbCurItems();WD.dirty=false;api('wd_dirty',false);gSync();note('#sbSave','Đã lưu Widget','Glint sẽ dùng bố cục mới');return save()};
-const wdAsk=()=>new Promise(res=>{const end=v=>{ov.remove();res(v)},ov=h('div',{class:'mo',role:'dialog','aria-modal':'true','aria-label':'Widget chưa lưu',onmousedown:e=>{if(e.target===ov)end('stay')}},
+let wdAskP=null,wdCloseBusy=false;
+const wdAsk=()=>wdAskP||(wdAskP=new Promise(res=>{const end=v=>{wdAskP=null;ov.remove();res(v)},ov=h('div',{id:'wdAskMo',class:'mo',role:'dialog','aria-modal':'true','aria-label':'Widget chưa lưu',onmousedown:e=>{if(e.target===ov)end('stay')}},
  h('div',{class:'card mc'},h('h2',{style:'margin:0'},'Widget chưa lưu'),h('div',{class:'sub'},'Bạn đã sửa lưới Widget nhưng chưa bấm Lưu, nên Glint chưa nhận thay đổi.'),
   h('div',{style:'display:flex;justify-content:flex-end;gap:8px'},h('button',{class:'btn',onclick:()=>end('stay')},'Ở lại'),h('button',{class:'btn danger',onclick:()=>end('drop')},'Bỏ thay đổi'),h('button',{class:'btn pri',onclick:()=>end('save')},'Lưu'))));
- ov.onkeydown=e=>{if(e.key==='Escape')end('stay')};document.body.append(ov);ov.querySelector('.btn').focus()});
+ ov.onkeydown=e=>{if(e.key==='Escape')end('stay')};document.body.append(ov);ov.querySelector('.btn').focus()}));
 Object.assign(window,{wdDirty:()=>WD.dirty,wdLoad,wdSave,wdAsk,wdFxAll:()=>{WD.fx='all'}}); /* nav() nằm ngoài hàm này nên cần các hàm này trên window */
 /* Bảng chọn mẫu: mode 'apply' = áp lên trang đang mở, 'new' = tạo trang mới từ mẫu. Hiệu ứng đi qua an() nên tự tức thì khi bật Giảm hiệu ứng */
 const TP_EMO={pomo:'🍅',todo:'✅',calendar:'📅',clock_analog:'🕒',clock_digital:'⏰',music:'🎵',ambient:'🌧️',countdown:'⏳',focus_stats:'📊',mood:'🙂',eye_relax:'👁️',stopwatch:'⏱️'};
@@ -1794,7 +1932,7 @@ function wdTplPick(mode){
    h('div',{class:'tpg'},...cards)));
  ov.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};
  document.body.append(ov);cards.forEach((c,i)=>an(c,[{opacity:0,transform:'translateY(10px) scale(.96)'},{opacity:1,transform:'none'}],{duration:300,delay:60+Math.min(i,11)*28,easing:'cubic-bezier(.2,.8,.2,1)'}));cards[0].focus()}
-window.wdCloseAsk=()=>{wdAsk().then(r=>{if(r==='stay')return;(r==='save'?Promise.resolve(wdSave()):Promise.resolve()).then(()=>api('wd_close_ok'))})}; /* app bị chặn đóng vì còn sửa Widget chưa lưu; đợi ghi xong mới đóng */
+window.wdCloseAsk=()=>{if(wdCloseBusy)return;wdCloseBusy=true;wdAsk().then(r=>{wdCloseBusy=false;if(r==='stay')return;(r==='save'?Promise.resolve(wdSave()):Promise.resolve()).then(()=>api('wd_close_ok'))})}; /* app bị chặn đóng vì còn sửa Widget chưa lưu; đợi ghi xong mới đóng */
 const openSbEditor=(it,idx,pos)=>{
  const isNew=idx==null;it=it||{id:Date.now(),type:'shortcut',w:1,h:1,label:'',icon:'🔗',color:'',action:'app',target:''};
  let tp=it.type||'shortcut',act=it.action||'app',col=it.color||'',szW=+it.w||1,szH=+it.h||1;
@@ -1884,23 +2022,38 @@ const sbeDraw=()=>{
   const o=hits[0],rest=items.filter(q=>q!==it&&q!==o);
   if(sbOk(it,o.x,o.y,rest,rows)&&sbOk(o,it.x,it.y,rest,rows)&&!hit(it,o.x,o.y,o,it.x,it.y))return{ok:true,swap:o};
   return{ok:false}};
- const target=e=>{const c=sbeCell(e,rows);if(!c||!sbeDg)return null;const it=items[sbeDg.i],d=sbDim(it),
-  tx=Math.max(0,Math.min(6-d[0],c.x-sbeDg.ox)),ty=Math.max(0,Math.min(rows-d[1],c.y-sbeDg.oy));return{tx,ty,d,r:tryMove(sbeDg.i,tx,ty)}};
- stage.ondragover=e=>{if(!sbeDg)return;const t=target(e);if(!t)return;e.preventDefault();e.dataTransfer.dropEffect=t.r.ok?'move':'none';t.r.swap?sbeGhost(t.r.swap.x,t.r.swap.y,t.d[0],t.d[1],true):sbeGhost(t.tx,t.ty,t.d[0],t.d[1],t.r.ok)};
- stage.ondrop=e=>{if(!sbeDg)return;e.preventDefault();const t=target(e),i=sbeDg.i;sbeGhostOff();if(!t||!t.r.ok)return;
-  const it=items[i];if(t.r.swap){const o=t.r.swap,ox=o.x,oy=o.y;o.x=it.x;o.y=it.y;it.x=ox;it.y=oy}else{it.x=t.tx;it.y=t.ty}
-  WD.fx='at';WD.at=i;wdTouch()};
- [...grid.children].forEach((t,i)=>{const it=items[i];if(!it)return;t.draggable=true;
-  t.ondragstart=e=>{const c=sbeCell(e,rows)||{x:it.x,y:it.y},d=sbDim(it);sbeDg={i,ox:Math.max(0,Math.min(d[0]-1,c.x-it.x)),oy:Math.max(0,Math.min(d[1]-1,c.y-it.y))};
-   e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain','sbe')}catch(_){}setTimeout(()=>t.classList.add('dg'),0)};
-  t.ondragend=()=>{sbeDg=null;t.classList.remove('dg');sbeGhostOff()};
+ const target=(e,dg)=>{const c=sbeCell(e,rows);if(!c||!dg)return null;const it=items[dg.i],d=sbDim(it),
+  tx=Math.max(0,Math.min(6-d[0],c.x-dg.ox)),ty=Math.max(0,Math.min(rows-d[1],c.y-dg.oy));return{tx,ty,d,r:tryMove(dg.i,tx,ty)}};
+ [...grid.children].forEach((t,i)=>{const it=items[i];if(!it)return;t.style.touchAction='none';
+  t.onpointerdown=e=>{if(e.button||e.target.closest('.sbe-rs'))return;e.preventDefault();
+   const sx=e.clientX,sy=e.clientY,c=sbeCell(e,rows)||{x:it.x,y:it.y},d=sbDim(it),
+    dg={i,ox:Math.max(0,Math.min(d[0]-1,c.x-it.x)),oy:Math.max(0,Math.min(d[1]-1,c.y-it.y))};
+   let moved=false,lastT=null;t.setPointerCapture(e.pointerId);
+   t.onpointermove=ev=>{
+    if(!moved){if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<6)return;moved=true;t.classList.add('dg')}
+    lastT=target(ev,dg);if(!lastT)return;
+    lastT.r.swap?sbeGhost(lastT.r.swap.x,lastT.r.swap.y,lastT.d[0],lastT.d[1],true):sbeGhost(lastT.tx,lastT.ty,lastT.d[0],lastT.d[1],lastT.r.ok);
+   };
+   const end=()=>{t.onpointermove=t.onpointerup=t.onpointercancel=null;t.classList.remove('dg');sbeGhostOff();
+    try{t.releasePointerCapture(e.pointerId)}catch(_){}
+    if(moved){
+     const stopClick=ev=>{ev.stopImmediatePropagation();ev.preventDefault()};
+     t.addEventListener('click',stopClick,{capture:true,once:true});
+     setTimeout(()=>t.removeEventListener('click',stopClick,{capture:true}),60);
+     if(lastT&&lastT.r.ok&&(lastT.tx!==it.x||lastT.ty!==it.y||lastT.r.swap)){
+      if(lastT.r.swap){const o=lastT.r.swap,ox=o.x,oy=o.y;o.x=it.x;o.y=it.y;it.x=ox;it.y=oy}else{it.x=lastT.tx;it.y=lastT.ty}
+      WD.fx='at';WD.at=i;wdTouch()
+     }
+    }
+   };
+   t.onpointerup=end;t.onpointercancel=end};
   const rs=h('span',{class:'sbe-rs',title:'Kéo để đổi kích thước','aria-hidden':'true'});rs.onclick=e=>e.stopPropagation();
-  rs.onpointerdown=e=>{if(e.button)return;e.preventDefault();e.stopPropagation();const cur=sbDim(it),mn=(SB_TYPES[it.type]||SB_TYPES.shortcut).min;let best=cur;t.draggable=false;rs.setPointerCapture(e.pointerId);
+  rs.onpointerdown=e=>{if(e.button)return;e.preventDefault();e.stopPropagation();const cur=sbDim(it),mn=(SB_TYPES[it.type]||SB_TYPES.shortcut).min;let best=cur;rs.setPointerCapture(e.pointerId);
    const calc=ev=>{const c=sbeCell(ev,rows);if(!c)return cur;const tw=c.x-it.x+1,th=c.y-it.y+1;let bd=1e9,b=cur;
     [[1,1],[2,1],[2,2],[2,3],cur].forEach(([w,hh])=>{if(w<mn[0]||hh<mn[1])return;if(!sbOk(it,it.x,it.y,items,rows,w,hh))return;const dd=Math.abs(w-tw)+Math.abs(hh-th);if(dd<bd){bd=dd;b=[w,hh]}});return b};
    sbeGhost(it.x,it.y,cur[0],cur[1],true);
    rs.onpointermove=ev=>{best=calc(ev);sbeGhost(it.x,it.y,best[0],best[1],true)};
-   const end=()=>{rs.onpointermove=rs.onpointerup=rs.onpointercancel=null;t.draggable=true;sbeGhostOff();if(best[0]!==cur[0]||best[1]!==cur[1]){it.w=best[0];it.h=best[1];WD.fx='at';WD.at=i;wdTouch()}};
+   const end=()=>{rs.onpointermove=rs.onpointerup=rs.onpointercancel=null;sbeGhostOff();if(best[0]!==cur[0]||best[1]!==cur[1]){it.w=best[0];it.h=best[1];WD.fx='at';WD.at=i;wdTouch()}};
    rs.onpointerup=end;rs.onpointercancel=end};
   t.append(rs)})
 };
@@ -1924,19 +2077,8 @@ window.gSync=()=>{GP.forEach(([k])=>gSw[k].checked=gpOn(k));$('#gOpts').style.di
    ].filter(Boolean));
    $('#sbeTpls').replaceChildren(h('button',{class:'btn',style:'height:26px;padding:0 10px;font-size:12px',title:'Chọn mẫu bố cục có sẵn cho trang này',onclick:()=>wdTplPick('apply')},'Mẫu'));
   sbeDraw();wdBtn();wdFx()}};
-hotkeysInit();appKeysInit();settingsInit();buildFonts(sFt);window.setGlint=on=>{S.isl=!!on;sI.checked=S.isl;window.gSync&&gSync()};window.setGlintStyle=(g,on)=>{S.gs=g==='sidebar'?'sidebar':'island';if(on){S.isl=true;sI.checked=true}window.gSync&&gSync()}; /* phím tắt đổi kiểu Glint: ô chọn kiểu trong Cài đặt luôn khớp, app không lưu đè kiểu cũ */ /* Python gọi khi phím tắt bật/tắt Glint để công tắc luôn khớp */
-/* Tối ưu RAM: công tắc tổng + từng mục con. Mục có dấu ⚠ (trắng/treo cửa sổ) hỏi lại trước khi bật. */
-const ROE={fx:$('#roFx'),gpu:$('#roGpu'),rp:$('#roRp'),low:$('#roLow')};
-const ROWARN={gpu:['Tắt tăng tốc GPU?','Một số máy bị trắng cửa sổ hoặc không hiện nội dung. Nếu gặp: tắt mục này rồi mở lại Focus Wind.','Vẫn bật'],rp:['Gộp tiến trình vẽ?','Cửa sổ chính và Glint dùng chung một tiến trình vẽ. Một bên bị treo có thể làm cả hai trắng. Nếu gặp: tắt mục này rồi mở lại Focus Wind.','Vẫn bật']};
-const roFx=()=>{S.fx=!(S.ram&&S.ro.fx)};
-function roUi(){for(const k in ROE){ROE[k].checked=!!S.ro[k];ROE[k].disabled=!S.ram}}
-const roTog=open=>{const l=$('#roList');$('#roBtn').setAttribute('aria-expanded',open?'true':'false');
- if(open){l.hidden=false;an(l,[{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:260})}
- else if(!l.hidden){waitAn(an(l,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-8px)'}],{duration:160}),220).then(()=>{if($('#roBtn').getAttribute('aria-expanded')==='false')l.hidden=true})}};
-$('#roBtn').onclick=()=>roTog($('#roList').hidden);
-for(const k in ROE)ROE[k].onchange=async()=>{const el=ROE[k];if(el.checked&&ROWARN[k]&&!await sure(...ROWARN[k])){el.checked=false;return}
- S.ro[k]=el.checked;roFx();theme();roUi();save();if(k!=='fx')note(el,'Cần mở lại Focus Wind','Mục này chỉ có tác dụng sau khi mở lại app','info')};
-const sync=window.sync=async()=>{ca.value=S.acc;sFt.value=S.font||'';sI.checked=S.isl;sR.checked=!!S.ram;roUi();sN.checked=S.nt;if($('#sBgPomo'))$('#sBgPomo').checked=S.bgPomo!==false;ghUi();P.forEach(p=>p());bgUi();window.gSync();$('#lnkSub').textContent=S.lnk?'Lần trước lưu tại: '+S.lnk:'Chọn nơi lưu shortcut Focus Wind (ví dụ màn hình nền)';api('autostart_get').then(v=>{sW.checked=!!v});api('update_auto_get').then(v=>{sU.checked=v!==false});window.hkSync&&await window.hkSync();taskPaint();statPaint();
+hotkeysInit();appKeysInit();settingsInit();setTimeout(()=>buildFonts(sFt),60);window.setGlint=on=>{S.isl=!!on;sI.checked=S.isl;window.gSync&&gSync()};window.setGlintStyle=(g,on)=>{S.gs=g==='sidebar'?'sidebar':'island';if(on){S.isl=true;sI.checked=true}window.gSync&&gSync()}; /* phím tắt đổi kiểu Glint: ô chọn kiểu trong Cài đặt luôn khớp, app không lưu đè kiểu cũ */ /* Python gọi khi phím tắt bật/tắt Glint để công tắc luôn khớp */
+const sync=window.sync=async()=>{ca.value=S.acc;sFt.value=S.font||'';sI.checked=S.isl;sR.checked=!!S.ram;sN.checked=S.nt;if($('#sBgPomo'))$('#sBgPomo').checked=S.bgPomo!==false;ghUi();P.forEach(p=>p());bgUi();window.gSync();$('#lnkSub').textContent=S.lnk?'Lần trước lưu tại: '+S.lnk:'Chọn nơi lưu shortcut Focus Wind (ví dụ màn hình nền)';api('autostart_get').then(v=>{sW.checked=!!v});api('update_auto_get').then(v=>{sU.checked=v!==false});window.hkSync&&await window.hkSync();taskPaint();statPaint();
   const E=S.eye||{on:true,interval:20,duration:20};
   $('#eOn').checked=E.on;$('#eInt').value=E.interval;$('#eDur').value=E.duration;
   $('#eRow').style.display=$('#eRow2').style.display=E.on?'':'none';
@@ -1952,8 +2094,7 @@ $('#sbReset').onclick=async e=>{if(!await sureDel(e,'Đặt lại Thanh bên?','
 $('#gQuit').onclick=async()=>{const r=await api('glint_quit');if(r&&r.ok){S.isl=false;sI.checked=false;gSync();note('#gQuit','Đã thoát Glint','Tiến trình Glint đã đóng hoàn toàn')}else note('#gQuit','Lỗi','Không đóng được Glint','err')};
 sW.onchange=async()=>{const want=sW.checked,ok=await api('autostart_set',want);if(!ok){sW.checked=!want;note(sW,'Lỗi','Không thể đổi cài đặt khởi động cùng Windows','err')}else note(sW,want?'Đã bật':'Đã tắt','Khởi động cùng Windows')};
 sU.onchange=async()=>{const want=sU.checked;if(!await api('update_auto_set',want)){sU.checked=!want;note(sU,'Lỗi','Không đổi được cài đặt cập nhật','err')}else note(sU,want?'Đã bật':'Đã tắt','Tự kiểm tra cập nhật')};
-$('#lnkBtn').onclick=async()=>{const r=await api('make_shortcut');if(r&&r.ok){S.lnk=r.path;save();$('#lnkSub').textContent='Lần trước lưu tại: '+r.path;note('#lnkBtn','Đã tạo shortcut',r.path)}else if(r&&r.msg&&r.msg!=='Đã hủy')note('#lnkBtn','Lỗi',r.msg,'err')};sR.onchange=()=>{S.ram=sR.checked;if(S.ram&&!Object.values(S.ro).some(Boolean))Object.assign(S.ro,{fx:true}); /* chỉ bật mục an toàn; mục cờ (đánh đổi giao diện / có thể trắng màn) để người dùng tự chọn */
- roFx();theme();roUi();save();note(sR,S.ram?'Đã bật tối ưu RAM':'Đã tắt tối ưu RAM',S.ram?'Hiệu ứng tắt ngay. Giảm nhiều bộ nhớ nhất: mở mũi tên, tick “Tắt tăng tốc GPU” rồi mở lại app.':'Hiệu ứng trở lại ngay. Cờ GPU/renderer bỏ hẳn sau khi mở lại app.')};
+$('#lnkBtn').onclick=async()=>{const r=await api('make_shortcut');if(r&&r.ok){S.lnk=r.path;save();$('#lnkSub').textContent='Lần trước lưu tại: '+r.path;note('#lnkBtn','Đã tạo shortcut',r.path)}else if(r&&r.msg&&r.msg!=='Đã hủy')note('#lnkBtn','Lỗi',r.msg,'err')};sR.onchange=()=>{S.ram=sR.checked;S.fx=!S.ram;theme();save();if(S.ram)api('ram_trim');note(sR,S.ram?'Đã bật tối ưu RAM':'Đã tắt tối ưu RAM',S.ram?'Đã tắt hiệu ứng và thu gọn bộ nhớ. Giới hạn tiến trình WebView2 áp dụng đầy đủ khi mở lại app.':'Đã bật lại hiệu ứng.')};
 sFt.onchange=()=>{S.font=sFt.value;theme();save()};
 const ghSet=()=>{let d=parseInt(sGhD.value,10);if(isNaN(d))d=+(S.gh&&S.gh.delay)||3;d=Math.max(3,Math.min(60,d));S.gh={on:sGh.checked,delay:d,open:sGhOpen.value==='click'?'click':'hover'};save();ghUi()};
 sGk.onchange=()=>{S.gk=sGk.checked;save()};
@@ -1965,26 +2106,6 @@ $('#eOn').onchange=()=>{S.eye={...S.eye,on:$('#eOn').checked};$('#eRow').style.d
 const eNum=(id,lo,hi,key,def)=>{const el=$(id);el.oninput=()=>{el.value=el.value.replace(/\D/g,'').slice(0,3)};const ok=()=>{const E=S.eye||{};let v=parseInt(el.value,10);if(isNaN(v))v=E[key]||def;v=Math.max(lo,Math.min(hi,v));el.value=v;if(v!==E[key]){S.eye={...E,[key]:v};save()}};el.onchange=ok;el.onblur=ok;el.onkeydown=e=>{if(e.key==='Enter')el.blur()}};
 eNum('#eInt',1,120,'interval',20);
 eNum('#eDur',5,60,'duration',20);
-/* hỏi lại trước khi làm thao tác không hoàn tác được */
-const RO_HELP='<b>Bật gì</b><br>'
- +'• <b>Giảm hiệu ứng</b> — bỏ trượt, nảy, chuyển cảnh, cuộn mượt. Có tác dụng ngay, không cần mở lại app và không ảnh hưởng chức năng nào.<br>'
- +'• <b>Tắt tăng tốc GPU</b> — bỏ tiến trình GPU của WebView2, trang vẽ bằng CPU. Hiệu quả nhất trong các mục: đo trên máy 4 GB, tiến trình GPU từ 76-83 MB xuống 19 MB (giảm 55-65 MB). Đổi lại cuộn và vẽ lại tốn CPU hơn: máy nóng và tốn pin hơn, máy yếu có thể thấy hơi giật.<br>'
- +'• <b>Gộp tiến trình vẽ</b> — cửa sổ chính và Glint dùng chung một tiến trình vẽ (đo được ~2-5 MB ít hơn, nhưng bớt hẳn một tiến trình).<br>'
- +'• <b>Chế độ máy yếu</b> — WebView2 dùng ít bộ đệm đồ hoạ hơn (máy này đo được ~0 MB, máy khác có thể 10-30 MB), đổi lại việc vẽ lại chậm hơn một chút.<br>'
- +'• <b>Luôn bật, không tắt được:</b> khi Glint ẩn đi hoặc cửa sổ chính thu nhỏ, WebView2 hạ mức bộ nhớ — đo được ~40-50 MB RAM thật trả lại lúc Glint ẩn. Hiện lại là dùng tiếp, không đổi giao diện và không đụng dữ liệu.<br><br>'
- +'<b>Mất gì</b><br>'
- +'• Ba mục cờ (GPU, gộp tiến trình, máy yếu) chỉ có tác dụng <b>sau khi mở lại Focus Wind</b>; lần chạy này vẫn dùng cờ cũ. Hai mục có dấu ⚠ hỏi lại trước khi bật vì có thể gây trắng hoặc treo cửa sổ.<br>'
- +'• <b>Trắng cửa sổ:</b> một số ít máy (thường do driver đồ hoạ cũ) bị trắng hoặc không hiện nội dung khi tắt tăng tốc GPU. Cách sửa: mở lại app, tắt mục đó, mở lại lần nữa.<br>'
- +'• <b>Treo dây chuyền:</b> khi gộp tiến trình, một cửa sổ bị treo có thể kéo cửa sổ còn lại trắng cho tới khi mở lại app. Nếu hay gặp, tắt mục này.<br>'
- +'• Không mất ghi chú, cài đặt, nhạc, phím tắt hay lịch sử Pomodoro. Đây là tối ưu hiển thị, không phải dọn dữ liệu.<br><br>'
- +'<b>Khi nào nên tắt</b><br>'
- +'• Máy có GPU rời, đang dùng pin, hoặc thấy app giật khi cuộn: tắt “Tắt tăng tốc GPU”.<br>'
- +'• Máy từ 8 GB RAM trở lên: tắt cả, chỉ giữ “Giảm hiệu ứng” nếu muốn app phản hồi nhanh hơn.<br>'
- +'• Máy 4 GB, hoặc RAM bị trình duyệt ăn gần hết: bật tất cả.<br>'
- +'• Lần chạy đầu trên máy ≤ 4,5 GB, app tự bật sẵn. Bạn tắt đi thì app không tự bật lại.<br>'
- +'• Các số MB trên là ước tính; mở Task Manager để xem số thật trên máy bạn.';
-[['click',()=>info('Tối ưu RAM',RO_HELP)],['keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();info('Tối ưu RAM',RO_HELP)}}]]
- .forEach(([t,f])=>$('#roHelp').addEventListener(t,f));
 $('#un').onclick=async()=>{if(!await sure('Gỡ cài đặt Focus Wind?','Focus Wind sẽ bị xoá khỏi máy. Ghi chú và cài đặt của bạn được giữ lại.','Gỡ cài đặt'))return;const r=await api('uninstall');if(r&&!r.ok&&r.msg!=='Đã hủy')note('#un','Lỗi',r.msg,'err')};
 const ext=(sel,url)=>$(sel).onclick=e=>{e.preventDefault();api('open_url',url)};
 ext('#abGh','https://github.com/Twilight-Stargazing/Focus-Wind');ext('#abDc','https://discord.gg/7pWeXW7cns');
@@ -1993,7 +2114,7 @@ $('#cr').onclick=async()=>{if(!await sure('Đặt lại mặc định?','Màu s�
 /* Tour hướng dẫn lần đầu: 5 bước, nhớ sau khi xong hoặc bỏ qua */
 const TOUR=[
  ['notes','#nn','Ghi chú','Bấm “Ghi chú mới” để tạo ghi chú. Ghi chú có thể chứa việc cần làm và hiện được trên Glint, Widget.'],
- ['pomo','#p-pomo .pm','Pomodoro','Chọn Đếm ngược, Hẹn đến giờ hoặc Bấm giờ. Thời gian tập trung tự cộng vào thống kê.'],
+ ['pomo','#pmMode','Pomodoro','Chọn Đếm ngược (hẹn giờ) hoặc Bấm giờ (đo thời gian). Thời gian tập trung tự cộng vào thống kê.'],
  ['music','#mpLs','Âm nhạc','Kéo thả file nhạc vào đây để tạo danh sách phát. Tab bên cạnh có sound effect.'],
  ['glint','#p-glint .card','Glint','Bật viên thuốc nổi để xem giờ, Pomodoro và ghi chú ngay trên màn hình.'],
  ['widget','#sbCfgCard','Widget','Khi Glint ở kiểu Thanh bên, sắp xếp lưới Widget tại đây rồi bấm Lưu.']
@@ -2004,7 +2125,7 @@ function tourPaint(){
  if(tourI<0)return;const step=TOUR[tourI];if(!step)return tourEnd();
  const t=$(step[1]);if(!t){tourI++;return tourPaint()}
  t.scrollIntoView({block:'center',behavior:'instant'});
- const r=t.getBoundingClientRect();
+ const r=t.getBoundingClientRect();if(!r.width&&!r.height){tourI++;return tourPaint()}
  if(!tourRoot){tourRoot=h('div',{id:'tour'});tourRing=h('div',{id:'tourRing'});tourBox=h('div',{id:'tourBox'});tourRoot.append(tourRing,tourBox);document.body.append(tourRoot)}
  const p=6;tourRing.style.cssText=`left:${r.left-p}px;top:${r.top-p}px;width:${r.width+p*2}px;height:${r.height+p*2}px`;
  const k=tourI,last=k===TOUR.length-1;
@@ -2013,9 +2134,9 @@ function tourPaint(){
   k>0&&h('button',{class:'btn',onclick:()=>tourShow(k-1)},'Trước'),
   h('button',{class:'btn pri',onclick:()=>last?tourEnd():tourShow(k+1)},last?'Xong':'Tiếp')));
  tourBox.style.visibility='hidden';
- requestAnimationFrame(()=>{const b=tourBox.getBoundingClientRect();let ty=r.bottom+16;if(ty+b.height>innerHeight-12)ty=Math.max(12,r.top-b.height-16);const lx=Math.max(12,Math.min(r.left,innerWidth-b.width-12));tourBox.style.left=lx+'px';tourBox.style.top=ty+'px';tourBox.style.visibility=''});
+ requestAnimationFrame(()=>{const b=tourBox.getBoundingClientRect(),mR=($('main')||document.body).getBoundingClientRect(),minX=mR.left+14,maxX=Math.max(minX,innerWidth-b.width-14);let ty=r.bottom+16;if(ty+b.height>innerHeight-12)ty=r.top-b.height-16;ty=Math.max(12,Math.min(ty,innerHeight-b.height-12));const lx=Math.max(minX,Math.min(r.left,maxX));tourBox.style.left=lx+'px';tourBox.style.top=ty+'px';tourBox.style.visibility=''});
 }
-function tourShow(k){tourI=k;const step=TOUR[k];if(!step)return tourEnd();nav(step[0]);requestAnimationFrame(()=>setTimeout(tourPaint,80))}
+function tourShow(k){tourI=k;const step=TOUR[k];if(!step)return tourEnd();nav(step[0]);if(step[0]==='pomo')pomoTab('timer');else if(step[0]==='music')mpTab('pl');requestAnimationFrame(()=>setTimeout(tourPaint,80))}
 function tourEnd(){tourStop();S.tour=true;save()}
 window.tourStart=()=>tourShow(0);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&tourI>=0){e.stopPropagation();tourEnd()}},true);
@@ -2025,20 +2146,15 @@ addEventListener('resize',()=>{if(tourI>=0)tourPaint()});
 const ISL_VIEW=location.hash.slice(1)==='island';
 if(!ISL_VIEW){buildAmb();musicInit();mpInit();buildPal();palMark();paintMedia(null);bgInit()}
 if(!S.seen){S.seen=true;save()}
-if(!ISL_VIEW){cur=S.notes[0]&&S.notes[0].id;renderList(true);renderNote();PM.focus[0]=S.pt.focus;PM.short[0]=S.pt.short;
- const sp=S.pomo||{};pmm=sp.mode||'down';untilStr=sp.until||'';pm=sp.m||'focus';done=sp.done||0;
- if(sp.run&&((pmm==='up'&&sp.end)||(pmm!=='up'&&sp.end>Date.now()))){
-  endAt=sp.end;tot=pmm==='up'?0:(sp.total||dur(pm));
-  left=pmm==='up'?Math.max(0,Math.floor((Date.now()-endAt)/1000)):Math.max(1,Math.ceil((endAt-Date.now())/1000));
-  run=true;startTick();
- }else if(pmm==='up'){run=false;pm='focus';tot=0;left=0}
- else if(pmm==='until'){run=false;pm='focus';const t=untilTarget();tot=left=t?Math.max(1,Math.ceil((t.ts-Date.now())/1000)):0}
- else tot=left=dur('focus');
- labels();modeUi();pdraw();if(!run)psave({fin:0,was:''});renderPomoHistory();moodInit();nav('notes');
+if(!ISL_VIEW){cur=S.notes[0]&&S.notes[0].id;renderList(true);renderNote();
+ if(IS_TAURI)api('pomo_state').then(snap=>{window.pomoSync&&window.pomoSync(snap);if(snap&&snap.pomo&&snap.pomo.run)startTick()});
+ else{labels();modeUi();pdraw();taskPaint();statPaint();renderPomoHistory()}
+ moodInit();nav('notes');
  if(IS_TAURI)api('pending_action').then(a=>{if(!a)return;if(a==='pomo_toggle')window.pomoToggle&&pomoToggle();else if(a==='pomo_skip')window.pomoSkip&&pomoSkip();else if(a==='pomo_reset')window.pomoReset&&pomoReset();else if(a==='note_add')window.noteAdd&&noteAdd();else if(a==='amb_toggle')window.ambToggle&&ambToggle();else if(a==='nav_pomo')nav('pomo');else if(a==='nav_widget')nav('widget')})}}
 let started=false;const MODE=location.hash.slice(1);
 async function init(){if(started)return;started=true;const m=MODE||await api('mode');try{const loaded=mig(JSON.parse(await api('load')||'{}'));Object.assign(S,loaded);pomoHistory=loaded.pomoHistory||[]}catch(e){}isIsland=m==='island';theme();if(isIsland){document.body.classList.add('isl');island()}else main();
  const bt=$('#boot');if(bt){bt.classList.add('off');setTimeout(()=>bt.remove(),260)}
+ if(!isIsland&&IS_TAURI)requestAnimationFrame(()=>api('win_ready'));
  if(!isIsland&&!S.tour)setTimeout(()=>window.tourStart(),650)}
 if(window.__TAURI__)init();else{window.addEventListener('pywebviewready',init);setTimeout(()=>{if(!window.pywebview)init()},2500);}
 </script></html>

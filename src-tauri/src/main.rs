@@ -46,8 +46,9 @@ use windows::Win32::System::Registry::{
     RegCloseKey, RegCreateKeyW, RegDeleteValueW, RegOpenKeyExW, RegQueryValueExW, RegSetValueExW,
     HKEY, HKEY_CURRENT_USER, KEY_READ, REG_SZ,
 };
-use windows::Win32::System::SystemInformation::GetTickCount;
-use windows::Win32::System::Threading::GetCurrentThreadId;
+use windows::Win32::System::Memory::{SetProcessWorkingSetSizeEx, SETPROCESSWORKINGSETSIZEEX_FLAGS};
+use windows::Win32::System::SystemInformation::{GetLocalTime, GetTickCount};
+use windows::Win32::System::Threading::{GetCurrentProcess, GetCurrentThreadId};
 use windows::Win32::UI::Controls::MARGINS;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     GetAsyncKeyState, GetLastInputInfo, RegisterHotKey, SendInput, UnregisterHotKey,
@@ -76,7 +77,12 @@ const AMB_KEYS: &[&str] = &["city", "typing", "fire", "wind", "rain", "lofi"];
 const UPDATE_URL: &str =
     "https://raw.githubusercontent.com/Twilight-Stargazing/Focus-Wind/main/latest.json";
 const RUN_KEY_SUB: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+const RUN_APPROVED_SUB: &str =
+    "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run";
+const FOLDER_APPROVED_SUB: &str =
+    "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\StartupFolder";
 const RUN_VAL_NAME: &str = "FocusWind";
+const STARTUP_LNK_NAME: &str = "Focus Wind.lnk";
 const WM_APP_RELOAD: u32 = 0x8000 + 1;
 
 // Kích thước logic Glint (giống hệt bản Python 1.5.0)
@@ -136,6 +142,8 @@ struct AppState {
     hk_ok: Mutex<HashMap<String, Option<bool>>>,
     glint: Arc<Mutex<GlintCtrl>>,
     glint_op_lock: Mutex<()>,
+    st_cache: Mutex<(String, Arc<Value>)>,
+    pomo: Mutex<PomoEngine>,
 }
 
 impl AppState {
@@ -144,6 +152,9 @@ impl AppState {
         let sounds_dir = find_sounds_dir();
         let (audio_tx, audio_shared) = start_audio_thread(sounds_dir);
         let isl_file = data_dir.join("island.json");
+        let state_file = data_dir.join("state.json");
+        let init_st: Value = serde_json::from_str(&read_text_or(&state_file, "{}")).unwrap_or_else(|_| json!({}));
+        let pomo_eng = PomoEngine::from_state_json(&init_st);
         Self {
             data_dir,
             save_lock: Mutex::new(()),
@@ -162,6 +173,8 @@ impl AppState {
             hk_ok: Mutex::new(HashMap::new()),
             glint: Arc::new(Mutex::new(GlintCtrl::new(isl_file))),
             glint_op_lock: Mutex::new(()),
+            st_cache: Mutex::new((String::new(), Arc::new(Value::Null))),
+            pomo: Mutex::new(pomo_eng),
         }
     }
 
@@ -186,6 +199,16 @@ impl AppState {
     fn read_state_json(&self) -> Value {
         let txt = read_text_or(&self.state_path(), "{}");
         serde_json::from_str(&txt).unwrap_or_else(|_| json!({}))
+    }
+    // Watcher 90ms chỉ parse lại khi file đổi; tránh đọc+parse 11 lần/giây.
+    fn read_state_cached(&self) -> Arc<Value> {
+        let stamp = state_stamp(&self.state_path());
+        let mut c = self.st_cache.lock().unwrap();
+        if c.0 != stamp {
+            c.0 = stamp;
+            c.1 = Arc::new(self.read_state_json());
+        }
+        c.1.clone()
     }
 }
 
@@ -257,6 +280,12 @@ fn write_atomic(lock: &Mutex<()>, path: &Path, data: &[u8]) -> Result<(), String
 
 fn read_text_or(path: &Path, fallback: &str) -> String {
     fs::read_to_string(path).unwrap_or_else(|_| fallback.to_string())
+}
+
+fn state_stamp(path: &Path) -> String {
+    let Ok(m) = fs::metadata(path) else { return String::new() };
+    let t = m.modified().ok().and_then(|t| t.duration_since(UNIX_EPOCH).ok()).map(|d| d.as_nanos()).unwrap_or(0);
+    format!("{t}-{}", m.len())
 }
 
 fn now_secs_f64() -> f64 {
@@ -648,11 +677,15 @@ fn mp_expand(paths: Vec<PathBuf>, room: usize) -> Vec<String> {
 }
 
 fn mp_pick(window: &WebviewWindow, room: usize) -> Vec<String> {
-    let picked = rfd::FileDialog::new()
-        .set_title("Chọn file nhạc")
-        .set_parent(window)
-        .add_filter("Tệp âm thanh", AUDIO_EXTS)
-        .pick_files();
+    let win = window.clone();
+    let picked = dialog_thread(move || {
+        rfd::FileDialog::new()
+            .set_title("Chọn file nhạc")
+            .set_parent(&win)
+            .add_filter("Tệp âm thanh", AUDIO_EXTS)
+            .pick_files()
+    })
+    .flatten();
     let Some(paths) = picked else { return Vec::new() };
     mp_expand(paths, room)
 }
@@ -1058,14 +1091,18 @@ fn read_glint_prefs(st: &Value) -> GlintPrefs {
 }
 
 fn fx_on_state(st: &Value) -> bool {
-    let ram = st.get("ram").and_then(|v| v.as_bool()).unwrap_or(false);
-    if !ram { return true; }
-    let ro_fx = st
-        .get("ro")
-        .and_then(|r| r.get("fx"))
-        .and_then(|v| v.as_bool())
-        .unwrap_or(true);
-    !ro_fx
+    !st.get("ram").and_then(|v| v.as_bool()).unwrap_or(false)
+}
+
+fn trim_working_set() {
+    unsafe {
+        let _ = SetProcessWorkingSetSizeEx(
+            GetCurrentProcess(),
+            usize::MAX,
+            usize::MAX,
+            SETPROCESSWORKINGSETSIZEEX_FLAGS(0),
+        );
+    }
 }
 
 fn monitor_rect_at(x: i32, y: i32) -> Option<RECT> {
@@ -1164,6 +1201,7 @@ struct RegionKey {
     dock: bool,
     collapsed: bool,
     style: String,
+    sb_left: bool,
 }
 
 struct GlintCtrl {
@@ -1172,6 +1210,7 @@ struct GlintCtrl {
     ht: i32,
     scale: f64,
     style: String,
+    sb_left: bool,
     vis: bool,
     hidden_fs: bool,
     dock: bool,
@@ -1199,9 +1238,11 @@ struct GlintCtrl {
 impl GlintCtrl {
     fn new(file: PathBuf) -> Self {
         let mut pinned = false;
+        let mut sb_left = false;
         if let Ok(txt) = fs::read_to_string(&file) {
             if let Ok(v) = serde_json::from_str::<Value>(&txt) {
                 pinned = v.get("pin").and_then(|b| b.as_bool()).unwrap_or(false);
+                sb_left = v.get("sb_left").and_then(|b| b.as_bool()).unwrap_or(false);
             }
         }
         Self {
@@ -1210,6 +1251,7 @@ impl GlintCtrl {
             ht: 0,
             scale: 1.0,
             style: "island".into(),
+            sb_left,
             vis: false,
             hidden_fs: false,
             dock: false,
@@ -1278,10 +1320,14 @@ impl GlintCtrl {
                     let pr = self.px(SB_PEEK_R).max(1);
                     let br = self.px(SB_R);
                     let u = smoothstep(0.0, 1.0, t);
-                    let x0 = ((w - pw) as f64 * (1.0 - u)).round() as i32;
                     let y0 = (((ht - ph) / 2) as f64 * (1.0 - u)).round() as i32;
                     let y1 = (((ht + ph) / 2) as f64 + (ht - (ht + ph) / 2) as f64 * u).round() as i32;
                     let rr = (pr as f64 + (br - pr) as f64 * u).round() as i32;
+                    if self.sb_left {
+                        let x1 = (pw as f64 + (w - pw) as f64 * u).round() as i32;
+                        return CreateRoundRectRgn(-rr, y0, x1 + 1, y1 + 1, 2 * rr, 2 * rr);
+                    }
+                    let x0 = ((w - pw) as f64 * (1.0 - u)).round() as i32;
                     return CreateRoundRectRgn(x0, y0, w + rr + 1, y1 + 1, 2 * rr, 2 * rr);
                 }
                 if self.collapsed {
@@ -1289,9 +1335,15 @@ impl GlintCtrl {
                     let ph = ht.min(self.px(SB_PEEK_H));
                     let pr = self.px(SB_PEEK_R).max(1);
                     let y0 = (ht - ph) / 2;
+                    if self.sb_left {
+                        return CreateRoundRectRgn(-pr, y0, pw + 1, y0 + ph + 1, 2 * pr, 2 * pr);
+                    }
                     return CreateRoundRectRgn(w - pw, y0, w + pr + 1, y0 + ph + 1, 2 * pr, 2 * pr);
                 }
                 let r = self.px(SB_R);
+                if self.sb_left {
+                    return CreateRoundRectRgn(-r, 0, w + 1, ht + 1, 2 * r, 2 * r);
+                }
                 return CreateRoundRectRgn(0, 0, w + r + 1, ht + 1, 2 * r, 2 * r);
             }
             if let Some(s) = self.shape {
@@ -1393,7 +1445,7 @@ impl GlintCtrl {
         let w = r.right - r.left;
         let ht = r.bottom - r.top;
         if w <= 0 || ht <= 0 { return; }
-        let key = RegionKey { w, ht, dock: self.dock, collapsed: self.collapsed, style: self.style.clone() };
+        let key = RegionKey { w, ht, dock: self.dock, collapsed: self.collapsed, style: self.style.clone(), sb_left: self.sb_left };
         if force || self.rd.as_ref() != Some(&key) {
             self.w = w;
             self.ht = ht;
@@ -1468,12 +1520,20 @@ impl GlintCtrl {
 
     fn spot(&mut self) -> (i32, i32, bool) {
         if self.style == "sidebar" {
+            if let Ok(txt) = fs::read_to_string(&self.file) {
+                if let Ok(p) = serde_json::from_str::<Value>(&txt) {
+                    self.pinned = p.get("pin").and_then(|v| v.as_bool()).unwrap_or(self.pinned);
+                    self.sb_left = p.get("sb_left").and_then(|v| v.as_bool()).unwrap_or(self.sb_left);
+                }
+            }
             if let Some(m) = monitor_rect_at(0, 0) {
-                return (m.right - self.w, m.top + (m.bottom - m.top - self.ht) / 2, true);
+                let x = if self.sb_left { m.left } else { m.right - self.w };
+                return (x, m.top + (m.bottom - m.top - self.ht) / 2, true);
             }
             let sw = unsafe { GetSystemMetrics(SM_CXSCREEN) };
             let sh = unsafe { GetSystemMetrics(SM_CYSCREEN) };
-            return (sw - self.w, (sh - self.ht) / 2, true);
+            let x = if self.sb_left { 0 } else { sw - self.w };
+            return (x, (sh - self.ht) / 2, true);
         }
         if let Ok(txt) = fs::read_to_string(&self.file) {
             if let Ok(p) = serde_json::from_str::<Value>(&txt) {
@@ -1504,6 +1564,7 @@ impl GlintCtrl {
                 .unwrap_or_else(|| json!({ "v": 2 }));
             if let Some(obj) = p.as_object_mut() {
                 obj.insert("pin".into(), json!(self.pinned));
+                obj.insert("sb_left".into(), json!(self.sb_left));
             }
             let _ = fs::write(&self.file, p.to_string());
             return;
@@ -1528,6 +1589,7 @@ impl GlintCtrl {
             "dock": self.dock,
             "collapsed": self.collapsed,
             "gs": self.style,
+            "sb_left": self.sb_left,
             "sw": sw,
             "gh": { "on": gh.on, "delay": gh.delay, "open": if gh.hover_open { "hover" } else { "click" } }
         })
@@ -1541,6 +1603,9 @@ impl GlintCtrl {
                 let tw = self.px(SB_PEEK_W) + self.px(10.0);
                 let th = self.px(SB_PEEK_H) + self.px(16.0);
                 let y0 = (r.top + r.bottom - th) / 2;
+                if self.sb_left {
+                    return r.left - 4 <= x && x <= r.left + tw && y0 <= y && y < y0 + th;
+                }
                 return r.right - tw <= x && x <= r.right + 4 && y0 <= y && y < y0 + th;
             }
             return r.left <= x && x <= r.right + 4 && r.top <= y && y < r.bottom;
@@ -1765,7 +1830,17 @@ fn glint_hide(app: &tauri::AppHandle, fast: bool) {
     let fx = fx_on_state(&st);
     let (vis, job, collapsed, dock, hwnd) = {
         let mut g = state.glint.lock().unwrap();
-        if !g.vis { return; }
+        if !g.vis {
+            // Có thể đang ẩn vì fullscreen: vẫn hủy webview để không giữ RAM.
+            drop(g);
+            if let Some(w) = app.get_webview_window("glint") {
+                let _ = w.destroy();
+            }
+            if let Ok(mut g) = state.glint.lock() {
+                g.hwnd_raw = 0;
+            }
+            return;
+        }
         g.job += 1;
         g.save_pos();
         let Some(h) = g.hwnd() else { return };
@@ -1812,6 +1887,13 @@ fn glint_hide(app: &tauri::AppHandle, fast: bool) {
         g.pv_restore = None;
     }
     glint_push_state(app, false);
+    // Tắt hẳn Glint: hủy webview để trả RAM; bật lại sẽ tạo mới như cửa sổ chính.
+    if let Some(w) = app.get_webview_window("glint") {
+        let _ = w.destroy();
+    }
+    if let Ok(mut g) = state.glint.lock() {
+        g.hwnd_raw = 0;
+    };
 }
 
 fn glint_collapse(app: &tauri::AppHandle, fast: bool) {
@@ -2121,13 +2203,26 @@ fn glint_set_style(app: &tauri::AppHandle, new_style: &str) {
 
 fn glint_drag_start(app: &tauri::AppHandle, seq: u64) {
     let state = app.state::<AppState>();
-    let (job, sx, sy, ox, oy, need_reveal) = {
+    let (job, sx, sy, ox, oy, need_reveal, is_sb) = {
         let mut g = state.glint.lock().unwrap();
-        if g.style == "sidebar" || g.hwnd().is_none() || !g.vis || seq <= g.ended_seq {
+        if g.hwnd().is_none() || !g.vis || seq <= g.ended_seq {
             return;
         }
-        if g.collapsed {
-            (0, 0, 0, 0, 0, true)
+        if g.style == "sidebar" {
+            if !g.collapsed {
+                return;
+            }
+            g.dragging = true;
+            g.drag_at = Some(Instant::now());
+            g.hover_since = None;
+            g.preview_until = None;
+            g.job += 1;
+            let mut pt = POINT::default();
+            unsafe { let _ = GetCursorPos(&mut pt); }
+            let r = hwnd_rect(g.hwnd().unwrap());
+            (g.job, pt.x, pt.y, r.left, r.top, false, true)
+        } else if g.collapsed {
+            (0, 0, 0, 0, 0, true, false)
         } else {
             g.dragging = true;
             g.drag_at = Some(Instant::now());
@@ -2137,7 +2232,7 @@ fn glint_drag_start(app: &tauri::AppHandle, seq: u64) {
             let mut pt = POINT::default();
             unsafe { let _ = GetCursorPos(&mut pt); }
             let r = hwnd_rect(g.hwnd().unwrap());
-            (g.job, pt.x, pt.y, r.left, r.top, false)
+            (g.job, pt.x, pt.y, r.left, r.top, false, false)
         }
     };
     if need_reveal {
@@ -2146,6 +2241,7 @@ fn glint_drag_start(app: &tauri::AppHandle, seq: u64) {
         return;
     }
     let glint = Arc::clone(&state.glint);
+    let app_c = app.clone();
     std::thread::spawn(move || {
         let mut cx = ox as f64;
         let mut cy = oy as f64;
@@ -2153,6 +2249,7 @@ fn glint_drag_start(app: &tauri::AppHandle, seq: u64) {
         let mut last = Instant::now();
         let seen_down = unsafe { (GetAsyncKeyState(0x01) as u16 & 0x8000) != 0 };
         let mut up_since: Option<Instant> = None;
+        let mut last_pt = POINT { x: sx, y: sy };
         loop {
             let (cur_job, dock, ended_seq) = {
                 let g = glint.lock().unwrap();
@@ -2170,8 +2267,19 @@ fn glint_drag_start(app: &tauri::AppHandle, seq: u64) {
             let held = ended_seq < seq && !released && t0.elapsed() < Duration::from_secs(20);
             let mut pt = POINT::default();
             unsafe { let _ = GetCursorPos(&mut pt); }
-            let (tx, mut ty) = glint.lock().unwrap().clamp(ox + pt.x - sx, oy + pt.y - sy, pt.x, pt.y);
-            if dock {
+            last_pt = pt;
+            let (tx, mut ty) = if is_sb {
+                let g = glint.lock().unwrap();
+                let (l, r) = if let Some(m) = monitor_rect_at(pt.x, pt.y) {
+                    (m.left, m.right - g.w)
+                } else {
+                    (0, unsafe { GetSystemMetrics(SM_CXSCREEN) } - g.w)
+                };
+                ((ox + pt.x - sx).clamp(l, r.max(l)), oy)
+            } else {
+                glint.lock().unwrap().clamp(ox + pt.x - sx, oy + pt.y - sy, pt.x, pt.y)
+            };
+            if !is_sb && dock {
                 if let Some(m) = monitor_rect_at(pt.x, pt.y) { ty = m.top; }
             }
             let dt = last.elapsed().as_secs_f64();
@@ -2185,12 +2293,35 @@ fn glint_drag_start(app: &tauri::AppHandle, seq: u64) {
             }
             std::thread::sleep(Duration::from_millis(5));
         }
-        let mut g = glint.lock().unwrap();
-        if g.job == job {
-            g.dragging = false;
-            g.place(cx.round() as i32, cy.round() as i32, SET_WINDOW_POS_FLAGS(0));
-            g.fit(false);
-            g.save_pos();
+        let mut sb_eval: Option<bool> = None;
+        {
+            let mut g = glint.lock().unwrap();
+            if g.job == job {
+                g.dragging = false;
+                g.drag_at = Some(Instant::now());
+                if is_sb {
+                    let (ml, mr, mt, mb) = if let Some(m) = monitor_rect_at(last_pt.x, last_pt.y) {
+                        (m.left, m.right, m.top, m.bottom)
+                    } else {
+                        (0, unsafe { GetSystemMetrics(SM_CXSCREEN) }, 0, unsafe { GetSystemMetrics(SM_CYSCREEN) })
+                    };
+                    let new_left = last_pt.x < (ml + mr) / 2;
+                    g.sb_left = new_left;
+                    let snap_x = if new_left { ml } else { mr - g.w };
+                    let snap_y = mt + (mb - mt - g.ht) / 2;
+                    g.place(snap_x, snap_y, SET_WINDOW_POS_FLAGS(0));
+                    g.fit(true);
+                    g.save_pos();
+                    sb_eval = Some(new_left);
+                } else {
+                    g.place(cx.round() as i32, cy.round() as i32, SET_WINDOW_POS_FLAGS(0));
+                    g.fit(false);
+                    g.save_pos();
+                }
+            }
+        }
+        if let Some(left) = sb_eval {
+            glint_eval(&app_c, &format!("window.glintSbSide&&window.glintSbSide({left})"));
         }
     });
 }
@@ -2225,7 +2356,7 @@ fn start_glint_watcher(app: tauri::AppHandle) {
     std::thread::spawn(move || loop {
         std::thread::sleep(Duration::from_millis(90));
         let state = app.state::<AppState>();
-        let st = state.read_state_json();
+        let st = state.read_state_cached();
         let isl_wanted = st.get("isl").and_then(|v| v.as_bool()).unwrap_or(false);
 
         let (vis, hidden_fs, glint_hwnd, style, dock, collapsed, pinned, dragging, busy) = {
@@ -2299,14 +2430,18 @@ fn start_glint_watcher(app: tauri::AppHandle) {
             let mut pt = POINT::default();
             unsafe { let _ = GetCursorPos(&mut pt); }
             let down = unsafe { (GetAsyncKeyState(0x01) as u16 & 0x8000) != 0 };
-            let (inside, click) = {
+            let (inside, click, release_click) = {
                 let mut g = state.glint.lock().unwrap();
-                let click = down && !g.was_down;
+                let prev = g.was_down;
+                let click = down && !prev;
+                let recently_dragged = g.drag_at.map(|t| t.elapsed() < Duration::from_millis(450)).unwrap_or(false);
+                let release_click = !down && prev && !recently_dragged;
                 g.was_down = down;
-                (g.hit(pt.x, pt.y), click)
+                (g.hit(pt.x, pt.y), click, release_click)
             };
-            if inside && (click || cfg.hover_open) {
-                if click {
+            let do_click = if style == "sidebar" { release_click } else { click };
+            if inside && (do_click || cfg.hover_open) {
+                if do_click {
                     let app_c = app.clone();
                     std::thread::spawn(move || glint_reveal(&app_c, false));
                 } else {
@@ -2496,16 +2631,12 @@ fn dispatch_hotkey(app: &tauri::AppHandle, action: &str) {
             }
             show_or_recreate_main(app);
         }
-        "pomo_toggle" | "pomo_skip" | "pomo_reset" | "note_add" => {
-            let js = match action {
-                "pomo_toggle" => "window.pomoToggle&&window.pomoToggle()",
-                "pomo_skip" => "window.pomoSkip&&window.pomoSkip()",
-                "pomo_reset" => "window.pomoReset&&window.pomoReset()",
-                "note_add" => "window.noteAdd&&window.noteAdd()",
-                _ => "",
-            };
+        "pomo_toggle" => { pomo_exec(app, &state, "toggle", Value::Null); }
+        "pomo_skip" => { pomo_exec(app, &state, "skip", Value::Null); }
+        "pomo_reset" => { pomo_exec(app, &state, "reset", Value::Null); }
+        "note_add" => {
             if let Some(w) = app.get_webview_window("main") {
-                let _ = w.eval(js);
+                let _ = w.eval("window.noteAdd&&window.noteAdd()");
             } else {
                 if let Ok(mut p) = state.pending_action.lock() { *p = Some(action.to_string()); }
                 show_or_recreate_main(app);
@@ -2622,6 +2753,8 @@ fn show_or_recreate_main(app: &tauri::AppHandle) {
     let state = app.state::<AppState>();
     let mut b = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
         .title("Focus Wind")
+        .visible(false)
+        .background_color(tauri::window::Color(0x20, 0x20, 0x20, 0xFF))
         .min_inner_size(860.0, 560.0);
     if let Some((x, y, w, h, max)) = load_win_pos(&state) {
         b = b.inner_size(w, h).position(x, y);
@@ -2629,9 +2762,17 @@ fn show_or_recreate_main(app: &tauri::AppHandle) {
     } else {
         b = b.inner_size(1120.0, 720.0).center();
     }
-    if let Ok(win) = b.build() {
-        let _ = win.show();
-        let _ = win.set_focus();
+    if b.build().is_ok() {
+        let app_c = app.clone();
+        std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(1500));
+            if let Some(w) = app_c.get_webview_window("main") {
+                if !w.is_visible().unwrap_or(true) {
+                    let _ = w.show();
+                    let _ = w.set_focus();
+                }
+            }
+        });
     }
 }
 
@@ -2656,33 +2797,99 @@ fn quit_all(app: &tauri::AppHandle) {
 // 7. HỆ THỐNG: AUTOSTART, SHORTCUT .LNK, CẬP NHẬT LATEST.JSON, GỠ CÀI ĐẶT
 // ============================================================================
 
+fn startup_lnk_path() -> Option<PathBuf> {
+    std::env::var_os("APPDATA").map(|ad| {
+        PathBuf::from(ad)
+            .join("Microsoft\\Windows\\Start Menu\\Programs\\Startup")
+            .join(STARTUP_LNK_NAME)
+    })
+}
+
+fn is_startup_approved(subkey: &str, name: &str) -> bool {
+    let sub = to_wide_null(subkey);
+    let val = to_wide_null(name);
+    unsafe {
+        let mut hkey = HKEY::default();
+        if RegOpenKeyExW(HKEY_CURRENT_USER, PCWSTR(sub.as_ptr()), 0, KEY_READ, &mut hkey).is_err() {
+            return true;
+        }
+        let mut size = 0u32;
+        let ok = RegQueryValueExW(hkey, PCWSTR(val.as_ptr()), None, None, None, Some(&mut size)).is_ok();
+        if !ok || size == 0 {
+            let _ = RegCloseKey(hkey);
+            return true;
+        }
+        let mut buf = vec![0u8; size as usize];
+        let res = RegQueryValueExW(
+            hkey,
+            PCWSTR(val.as_ptr()),
+            None,
+            None,
+            Some(buf.as_mut_ptr()),
+            Some(&mut size),
+        );
+        let _ = RegCloseKey(hkey);
+        if res.is_err() || buf.is_empty() {
+            return true;
+        }
+        (buf[0] & 1) == 0
+    }
+}
+
+fn reg_delete_val(subkey: &str, name: &str) {
+    let sub = to_wide_null(subkey);
+    let val = to_wide_null(name);
+    unsafe {
+        let mut hkey = HKEY::default();
+        if RegCreateKeyW(HKEY_CURRENT_USER, PCWSTR(sub.as_ptr()), &mut hkey).is_ok() {
+            let _ = RegDeleteValueW(hkey, PCWSTR(val.as_ptr()));
+            let _ = RegCloseKey(hkey);
+        }
+    }
+}
+
 fn autostart_cmd() -> Option<String> {
     let exe = std::env::current_exe().ok()?;
     Some(format!("\"{}\" --tray", exe.to_string_lossy()))
 }
 
 fn autostart_get() -> bool {
-    let Some(want) = autostart_cmd() else { return false };
-    let sub = to_wide_null(RUN_KEY_SUB);
-    let val_name = to_wide_null(RUN_VAL_NAME);
-    unsafe {
-        let mut hkey = HKEY::default();
-        if RegOpenKeyExW(HKEY_CURRENT_USER, PCWSTR(sub.as_ptr()), 0, KEY_READ, &mut hkey).is_err() {
-            return false;
+    let run_on = (|| {
+        let Some(want) = autostart_cmd() else { return false };
+        let sub = to_wide_null(RUN_KEY_SUB);
+        let val_name = to_wide_null(RUN_VAL_NAME);
+        unsafe {
+            let mut hkey = HKEY::default();
+            if RegOpenKeyExW(HKEY_CURRENT_USER, PCWSTR(sub.as_ptr()), 0, KEY_READ, &mut hkey).is_err() {
+                return false;
+            }
+            let mut size = 0u32;
+            let ok = RegQueryValueExW(hkey, PCWSTR(val_name.as_ptr()), None, None, None, Some(&mut size)).is_ok();
+            if !ok || size == 0 { let _ = RegCloseKey(hkey); return false; }
+            let mut buf = vec![0u16; (size as usize / 2) + 1];
+            let res = RegQueryValueExW(hkey, PCWSTR(val_name.as_ptr()), None, None, Some(buf.as_mut_ptr() as *mut u8), Some(&mut size));
+            let _ = RegCloseKey(hkey);
+            if res.is_err() { return false; }
+            let len = buf.iter().position(|&c| c == 0).unwrap_or(buf.len());
+            String::from_utf16_lossy(&buf[..len]).eq_ignore_ascii_case(&want)
+                && is_startup_approved(RUN_APPROVED_SUB, RUN_VAL_NAME)
         }
-        let mut size = 0u32;
-        let ok = RegQueryValueExW(hkey, PCWSTR(val_name.as_ptr()), None, None, None, Some(&mut size)).is_ok();
-        if !ok || size == 0 { let _ = RegCloseKey(hkey); return false; }
-        let mut buf = vec![0u16; (size as usize / 2) + 1];
-        let res = RegQueryValueExW(hkey, PCWSTR(val_name.as_ptr()), None, None, Some(buf.as_mut_ptr() as *mut u8), Some(&mut size));
-        let _ = RegCloseKey(hkey);
-        if res.is_err() { return false; }
-        let len = buf.iter().position(|&c| c == 0).unwrap_or(buf.len());
-        String::from_utf16_lossy(&buf[..len]).eq_ignore_ascii_case(&want)
+    })();
+    if run_on {
+        return true;
     }
+    startup_lnk_path().is_some_and(|p| p.exists())
+        && is_startup_approved(FOLDER_APPROVED_SUB, STARTUP_LNK_NAME)
 }
 
 fn autostart_set(on: bool) -> bool {
+    // Dọn shortcut ở Startup folder (bản cài cũ có thể tạo) để tránh trùng 2 mục trong Task Manager
+    if let Some(lnk) = startup_lnk_path() {
+        let _ = fs::remove_file(lnk);
+    }
+    reg_delete_val(FOLDER_APPROVED_SUB, STARTUP_LNK_NAME);
+    reg_delete_val(RUN_APPROVED_SUB, RUN_VAL_NAME);
+
     let sub = to_wide_null(RUN_KEY_SUB);
     let val_name = to_wide_null(RUN_VAL_NAME);
     unsafe {
@@ -2725,16 +2932,21 @@ fn create_lnk(path: &Path, extra_args: &str) -> Result<(), String> {
 }
 
 fn make_shortcut(window: &WebviewWindow) -> Value {
-    let mut dlg = rfd::FileDialog::new()
-        .set_title("Tạo shortcut Focus Wind")
-        .set_parent(window)
-        .set_file_name("Focus Wind.lnk")
-        .add_filter("Shortcut (*.lnk)", &["lnk"]);
-    if let Some(up) = std::env::var_os("USERPROFILE") {
-        let desk = PathBuf::from(up).join("Desktop");
-        if desk.is_dir() { dlg = dlg.set_directory(desk); }
-    }
-    let Some(mut path) = dlg.save_file() else { return json!({ "ok": false, "msg": "Đã hủy" }) };
+    let win = window.clone();
+    let picked = dialog_thread(move || {
+        let mut dlg = rfd::FileDialog::new()
+            .set_title("Tạo shortcut Focus Wind")
+            .set_parent(&win)
+            .set_file_name("Focus Wind.lnk")
+            .add_filter("Shortcut (*.lnk)", &["lnk"]);
+        if let Some(up) = std::env::var_os("USERPROFILE") {
+            let desk = PathBuf::from(up).join("Desktop");
+            if desk.is_dir() { dlg = dlg.set_directory(desk); }
+        }
+        dlg.save_file()
+    })
+    .flatten();
+    let Some(mut path) = picked else { return json!({ "ok": false, "msg": "Đã hủy" }) };
     if path.extension().and_then(|e| e.to_str()).map(|e| !e.eq_ignore_ascii_case("lnk")).unwrap_or(true) {
         path.set_extension("lnk");
     }
@@ -2917,15 +3129,806 @@ fn uninstall_app(app: &tauri::AppHandle, state: &AppState) -> Value {
 }
 
 // ============================================================================
-// 8. LUỒNG NỀN: POMODORO & NGHỈ MẮT 20-20-20 KHI THU NHỎ XUỐNG KHAY
+// 8. LÕI POMODORO DUY NHẤT (RUST) & LUỒNG NỀN (20-20-20 + TICK MỖI 250ms)
 // ============================================================================
+
+fn local_now_parts() -> (i32, u32, u32, u32, u32, u32) {
+    let st = unsafe { GetLocalTime() };
+    (
+        st.wYear as i32,
+        st.wMonth as u32,
+        st.wDay as u32,
+        st.wHour as u32,
+        st.wMinute as u32,
+        st.wSecond as u32,
+    )
+}
+
+fn local_date_key() -> String {
+    let (y, m, d, _, _, _) = local_now_parts();
+    format!("{y:04}-{m:02}-{d:02}")
+}
+
+fn parse_hhmm_target_ms(hhmm: &str, now: i64) -> Option<(i64, bool)> {
+    let mut parts = hhmm.trim().split(':');
+    let hh: i64 = parts.next()?.parse().ok()?;
+    let mm: i64 = parts.next()?.parse().ok()?;
+    if hh > 23 || mm > 59 || parts.next().is_some() {
+        return None;
+    }
+    let (_, _, _, ch, cm, cs) = local_now_parts();
+    let cur_sec = (ch as i64) * 3600 + (cm as i64) * 60 + (cs as i64);
+    let tgt_sec = hh * 3600 + mm * 60;
+    let tomorrow = tgt_sec <= cur_sec;
+    let delta = if tomorrow { tgt_sec + 86400 - cur_sec } else { tgt_sec - cur_sec };
+    Some((now + delta * 1000, tomorrow))
+}
+
+fn format_hhmm_from_ms(target_ms: i64, now: i64) -> String {
+    let (_, _, _, ch, cm, cs) = local_now_parts();
+    let cur_sec = (ch as i64) * 3600 + (cm as i64) * 60 + (cs as i64);
+    let delta_sec = ((target_ms - now) as f64 / 1000.0).round() as i64;
+    let tot = (cur_sec + delta_sec).rem_euclid(86400);
+    format!("{:02}:{:02}", tot / 3600, (tot % 3600) / 60)
+}
+
+struct PomoEngine {
+    mode: String,       // "down" | "up"
+    phase: String,      // "focus" | "short" | "long"
+    preset: String,     // "25/5" | "50/10" | "90/20" | "custom"
+    pt_focus: i64,
+    pt_short: i64,
+    pt_long: i64,
+    max_rounds: i64,
+    round: i64,
+    fix_end: bool,
+    auto_next: bool,
+    auto_tick: bool,
+    run: bool,
+    started_at: i64,
+    paused_at: i64,
+    paused_ms: i64,
+    end_ms: i64,
+    left: i64,
+    total: i64,
+    worked_sec: i64,
+    credited_sec: i64,
+    done: i64,
+    fin: i64,
+    was: String,
+    pq: Vec<Value>,
+    stats: Value,
+    history: Vec<Value>,
+    pending_confirm: Option<Value>,
+    nt: bool,
+    bg_pomo: bool,
+    last_disk_save: Instant,
+    dirty_save: bool,
+}
+
+impl PomoEngine {
+    fn from_state_json(st: &Value) -> Self {
+        let p = st.get("pomo").cloned().unwrap_or_else(|| json!({}));
+        let pt = st.get("pt").cloned().unwrap_or_else(|| json!({}));
+        let pt_focus = pt.get("focus").and_then(|v| v.as_i64()).unwrap_or(1500).clamp(1, 10800);
+        let pt_short = pt.get("short").and_then(|v| v.as_i64()).unwrap_or(300).clamp(1, 10800);
+        let pt_long = pt.get("long").and_then(|v| v.as_i64()).unwrap_or(900).clamp(1, 10800);
+
+        let raw_mode = p.get("mode").and_then(|v| v.as_str()).unwrap_or("down");
+        let mode = if raw_mode == "up" { "up" } else { "down" }.to_string();
+        let raw_phase = p.get("m").and_then(|v| v.as_str()).unwrap_or("focus");
+        let phase = match raw_phase {
+            "short" => "short",
+            "long" => "long",
+            _ => "focus",
+        }.to_string();
+
+        let preset = p.get("preset").and_then(|v| v.as_str()).map(|s| s.to_string()).unwrap_or_else(|| {
+            match (pt_focus, pt_short, pt_long) {
+                (1500, 300, 900) => "25/5".to_string(),
+                (3000, 600, 1200) => "50/10".to_string(),
+                (5400, 1200, 1800) => "90/20".to_string(),
+                _ => "custom".to_string(),
+            }
+        });
+
+        let max_rounds = p.get("maxRounds").and_then(|v| v.as_i64()).unwrap_or(4).clamp(1, 12);
+        let round = p.get("round").and_then(|v| v.as_i64()).unwrap_or(1).clamp(1, max_rounds);
+        let fix_end = p.get("fixEnd").and_then(|v| v.as_bool()).unwrap_or(false);
+        let auto_next = st.get("pa").and_then(|v| v.as_bool()).unwrap_or(false);
+        let auto_tick = p.get("autoTick").and_then(|v| v.as_bool()).unwrap_or(false);
+
+        let pq_raw = st.get("pq").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+        let pq = if pq_raw.is_empty() {
+            vec![json!({ "k": [Value::Null], "s": 0, "n": "" })]
+        } else {
+            pq_raw
+        };
+
+        let mut eng = Self {
+            mode,
+            phase,
+            preset,
+            pt_focus,
+            pt_short,
+            pt_long,
+            max_rounds,
+            round,
+            fix_end,
+            auto_next,
+            auto_tick,
+            run: p.get("run").and_then(|v| v.as_bool()).unwrap_or(false),
+            started_at: p.get("startedAt").and_then(|v| v.as_i64()).unwrap_or(0),
+            paused_at: p.get("pausedAt").and_then(|v| v.as_i64()).unwrap_or(0),
+            paused_ms: p.get("pausedMs").and_then(|v| v.as_i64()).unwrap_or(0),
+            end_ms: p.get("end").and_then(|v| v.as_i64()).unwrap_or(0),
+            left: p.get("left").and_then(|v| v.as_i64()).unwrap_or(pt_focus),
+            total: p.get("total").and_then(|v| v.as_i64()).unwrap_or(pt_focus),
+            worked_sec: p.get("workedSec").and_then(|v| v.as_i64()).unwrap_or(0),
+            credited_sec: p.get("creditedSec").and_then(|v| v.as_i64()).unwrap_or(0),
+            done: p.get("done").and_then(|v| v.as_i64()).unwrap_or(0),
+            fin: p.get("fin").and_then(|v| v.as_i64()).unwrap_or(0),
+            was: p.get("was").and_then(|v| v.as_str()).unwrap_or("").to_string(),
+            pq,
+            stats: st.get("stats").cloned().filter(|v| v.is_object()).unwrap_or_else(|| json!({})),
+            history: st.get("pomoHistory").and_then(|v| v.as_array()).cloned().unwrap_or_default(),
+            pending_confirm: p.get("pendingConfirm").cloned().filter(|v| !v.is_null()),
+            nt: st.get("nt").and_then(|v| v.as_bool()).unwrap_or(true),
+            bg_pomo: st.get("bgPomo").and_then(|v| v.as_bool()).unwrap_or(true),
+            last_disk_save: Instant::now(),
+            dirty_save: false,
+        };
+
+        let now = now_ms();
+        if eng.run {
+            if eng.is_countdown() {
+                if eng.end_ms > now {
+                    eng.left = ((eng.end_ms - now) as f64 / 1000.0).ceil().max(1.0) as i64;
+                } else {
+                    eng.run = false;
+                    eng.left = eng.phase_dur(&eng.phase);
+                    eng.total = eng.left;
+                }
+            } else if eng.end_ms > 0 {
+                eng.left = ((now - eng.end_ms).max(0)) / 1000;
+            }
+        } else if eng.mode == "up" && eng.phase == "focus" {
+            eng.total = 0;
+        } else if eng.total <= 0 {
+            eng.total = eng.phase_dur(&eng.phase);
+            eng.left = eng.total;
+        }
+        eng
+    }
+
+    fn is_countdown(&self) -> bool {
+        self.mode == "down" || self.phase != "focus"
+    }
+
+    fn phase_dur(&self, ph: &str) -> i64 {
+        match ph {
+            "short" => self.pt_short,
+            "long" => self.pt_long,
+            _ => {
+                let q0_s = self.pq.first().and_then(|v| v.get("s")).and_then(|v| v.as_i64()).unwrap_or(0);
+                if q0_s > 0 { q0_s } else { self.pt_focus }
+            }
+        }
+    }
+
+    fn current_session_name(&self) -> String {
+        let Some(q0) = self.pq.first() else { return String::new(); };
+        let n = q0.get("n").and_then(|v| v.as_str()).unwrap_or("").trim();
+        if !n.is_empty() {
+            return n.to_string();
+        }
+        let ks = q0.get("k").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+        let names: Vec<String> = ks
+            .iter()
+            .filter_map(|t| t.get("t").and_then(|v| v.as_str()).map(|s| s.to_string()))
+            .collect();
+        names.join(" · ")
+    }
+
+    fn credit_focus_seconds(&mut self, now: i64) {
+        if self.phase != "focus" {
+            return;
+        }
+        let worked = if self.started_at > 0 {
+            ((now - self.started_at - self.paused_ms).max(0)) / 1000
+        } else if self.mode == "up" {
+            self.left
+        } else {
+            (self.total - self.left).max(0)
+        };
+        self.worked_sec = worked;
+        let delta = self.worked_sec - self.credited_sec;
+        if delta > 0 {
+            self.credited_sec += delta;
+            let k = local_date_key();
+            if let Some(obj) = self.stats.as_object_mut() {
+                let entry = obj.entry(k).or_insert_with(|| json!({ "n": 0, "m": 0, "t": 0 }));
+                if let Some(eobj) = entry.as_object_mut() {
+                    let cur = eobj.get("t").and_then(|v| v.as_i64()).unwrap_or(0);
+                    eobj.insert("t".into(), json!(cur + delta));
+                }
+            }
+            self.dirty_save = true;
+        }
+    }
+
+    fn increment_completed_stat(&mut self) {
+        let k = local_date_key();
+        if let Some(obj) = self.stats.as_object_mut() {
+            let entry = obj.entry(k).or_insert_with(|| json!({ "n": 0, "m": 0, "t": 0 }));
+            if let Some(eobj) = entry.as_object_mut() {
+                let cur = eobj.get("n").and_then(|v| v.as_i64()).unwrap_or(0);
+                eobj.insert("n".into(), json!(cur + 1));
+            }
+            if obj.len() > 400 {
+                if let Some(oldest) = obj.keys().min().cloned() {
+                    obj.remove(&oldest);
+                }
+            }
+        }
+    }
+
+    fn push_history(&mut self, now: i64, ptype: &str, completed: bool, name: &str, dur_sec: i64) {
+        self.history.insert(0, json!({
+            "time": now,
+            "type": ptype,
+            "completed": completed,
+            "n": name,
+            "d": dur_sec
+        }));
+        if self.history.len() > 2000 {
+            self.history.truncate(2000);
+        }
+    }
+
+    fn tick_tasks_in_state(st: &mut Value, tasks: &[Value]) -> Vec<String> {
+        let mut done_titles = Vec::new();
+        let Some(notes) = st.get_mut("notes").and_then(|v| v.as_array_mut()) else {
+            return done_titles;
+        };
+        let now = now_ms();
+        for t in tasks {
+            let Some(nid) = t.get("id").and_then(|v| v.as_i64()) else { continue; };
+            let Some(tt) = t.get("t").and_then(|v| v.as_str()) else { continue; };
+            for n in notes.iter_mut() {
+                if n.get("id").and_then(|v| v.as_i64()) != Some(nid) {
+                    continue;
+                }
+                let b = n.get("b").and_then(|v| v.as_str()).unwrap_or("");
+                let mut lines: Vec<String> = b.split('\n').map(|s| s.to_string()).collect();
+                let mut changed = false;
+                for line in lines.iter_mut() {
+                    let trimmed = line.trim_start();
+                    if (trimmed.starts_with("- [ ] ") || trimmed.starts_with("* [ ] "))
+                        && trimmed[6..].trim() == tt
+                    {
+                        if let Some(pos) = line.find("[ ]") {
+                            line.replace_range(pos..pos + 3, "[x]");
+                            changed = true;
+                            done_titles.push(tt.to_string());
+                            break;
+                        }
+                    }
+                }
+                if changed {
+                    if let Some(nobj) = n.as_object_mut() {
+                        nobj.insert("b".into(), json!(lines.join("\n")));
+                        nobj.insert("u".into(), json!(now));
+                    }
+                }
+                break;
+            }
+        }
+        done_titles
+    }
+
+    fn advance_pq_after_focus(&mut self) {
+        if self.pq.len() > 1 {
+            self.pq.remove(0);
+        } else if let Some(first) = self.pq.first_mut().and_then(|v| v.as_object_mut()) {
+            first.insert("k".into(), json!([Value::Null]));
+            first.insert("n".into(), json!(""));
+        }
+    }
+
+    fn to_pomo_json(&self) -> Value {
+        let now = now_ms();
+        let until_str = if self.is_countdown() {
+            let target = if self.run && self.end_ms > now {
+                self.end_ms
+            } else {
+                now + self.left.max(0) * 1000
+            };
+            format_hhmm_from_ms(target, now)
+        } else {
+            String::new()
+        };
+        json!({
+            "m": self.phase,
+            "mode": self.mode,
+            "preset": self.preset,
+            "run": self.run,
+            "end": self.end_ms,
+            "left": self.left,
+            "total": self.total,
+            "done": self.done,
+            "fin": self.fin,
+            "was": self.was,
+            "nm": self.current_session_name(),
+            "round": self.round,
+            "maxRounds": self.max_rounds,
+            "fixEnd": self.fix_end,
+            "autoTick": self.auto_tick,
+            "startedAt": self.started_at,
+            "pausedMs": self.paused_ms,
+            "workedSec": self.worked_sec,
+            "until": until_str,
+            "pendingConfirm": self.pending_confirm,
+        })
+    }
+
+    fn snapshot_json(&self) -> Value {
+        let today = local_date_key();
+        let today_st = self.stats.get(&today).cloned().unwrap_or_else(|| json!({ "n": 0, "m": 0, "t": 0 }));
+        json!({
+            "pomo": self.to_pomo_json(),
+            "pt": { "focus": self.pt_focus, "short": self.pt_short, "long": self.pt_long },
+            "pq": self.pq,
+            "pa": self.auto_next,
+            "statsToday": today_st,
+            "stats": self.stats,
+            "pomoHistory": self.history,
+        })
+    }
+
+    fn persist_to_state(&mut self, state: &AppState, ticked_tasks: Option<&[Value]>) {
+        let mut st = state.read_state_json();
+        if let Some(tasks) = ticked_tasks {
+            Self::tick_tasks_in_state(&mut st, tasks);
+        }
+        if let Some(obj) = st.as_object_mut() {
+            obj.insert("pomo".into(), self.to_pomo_json());
+            obj.insert("pt".into(), json!({ "focus": self.pt_focus, "short": self.pt_short, "long": self.pt_long }));
+            obj.insert("pq".into(), Value::Array(self.pq.clone()));
+            obj.insert("pa".into(), json!(self.auto_next));
+            obj.insert("stats".into(), self.stats.clone());
+            obj.insert("pomoHistory".into(), Value::Array(self.history.clone()));
+        }
+        let _ = write_atomic(&state.save_lock, &state.state_path(), st.to_string().as_bytes());
+        self.last_disk_save = Instant::now();
+        self.dirty_save = false;
+    }
+
+    fn reset_runtime(&mut self, new_total: i64) {
+        self.run = false;
+        self.started_at = 0;
+        self.paused_at = 0;
+        self.paused_ms = 0;
+        self.end_ms = 0;
+        self.worked_sec = 0;
+        self.credited_sec = 0;
+        self.total = new_total;
+        self.left = new_total;
+    }
+
+    fn start_running(&mut self, now: i64) {
+        if self.started_at == 0 {
+            self.started_at = now;
+            self.paused_ms = 0;
+            self.worked_sec = 0;
+            self.credited_sec = 0;
+        } else if self.paused_at > 0 {
+            self.paused_ms += (now - self.paused_at).max(0);
+            self.paused_at = 0;
+        }
+        if self.is_countdown() {
+            if !self.fix_end || self.end_ms <= now {
+                self.end_ms = now + self.left.max(1) * 1000;
+            }
+        } else {
+            self.end_ms = now - self.left.max(0) * 1000;
+        }
+        self.run = true;
+        self.fin = 0;
+    }
+
+    fn pause_running(&mut self, now: i64) {
+        self.credit_focus_seconds(now);
+        if self.is_countdown() {
+            self.left = ((self.end_ms - now) as f64 / 1000.0).ceil().max(0.0) as i64;
+        } else {
+            self.left = ((now - self.end_ms).max(0)) / 1000;
+        }
+        self.run = false;
+        self.paused_at = now;
+    }
+
+    fn finish_countdown(&mut self, app: &tauri::AppHandle, state: &AppState) {
+        let now = now_ms();
+        self.credit_focus_seconds(now);
+        let was_phase = self.phase.clone();
+        let completed = if was_phase == "focus" {
+            self.total > 0 && self.worked_sec * 100 >= self.total * 80
+        } else {
+            true
+        };
+        let nm = if was_phase == "focus" { self.current_session_name() } else { String::new() };
+        let logged_dur = if was_phase == "focus" { self.worked_sec.max(1) } else { self.total };
+
+        let mut ticked_tasks: Option<Vec<Value>> = None;
+        let mut had_more_queue = false;
+
+        if was_phase == "focus" {
+            if completed {
+                self.done += 1;
+                self.increment_completed_stat();
+            }
+            self.push_history(now, "focus", completed, &nm, logged_dur);
+            had_more_queue = self.pq.len() > 1;
+            let attached: Vec<Value> = self.pq.first()
+                .and_then(|q| q.get("k"))
+                .and_then(|k| k.as_array())
+                .map(|arr| arr.iter().filter(|x| x.is_object()).cloned().collect())
+                .unwrap_or_default();
+
+            if completed && !attached.is_empty() {
+                if self.auto_tick {
+                    ticked_tasks = Some(attached);
+                    self.advance_pq_after_focus();
+                } else {
+                    self.pending_confirm = Some(json!({
+                        "tasks": attached,
+                        "sessionName": nm,
+                        "time": now
+                    }));
+                }
+            } else if self.pq.len() > 1 {
+                self.advance_pq_after_focus();
+            }
+
+            if self.mode == "down" {
+                if self.round >= self.max_rounds {
+                    self.round = 1;
+                    self.phase = "long".to_string();
+                } else {
+                    self.round += 1;
+                    self.phase = "short".to_string();
+                }
+            } else {
+                // Flowmodoro break ended -> back to up Focus
+                self.phase = "focus".to_string();
+            }
+        } else {
+            self.push_history(now, &was_phase, true, "", logged_dur);
+            self.phase = "focus".to_string();
+        }
+
+        let next_dur = if self.mode == "up" && self.phase == "focus" { 0 } else { self.phase_dur(&self.phase) };
+        self.reset_runtime(next_dur);
+        self.fin = now;
+        self.was = was_phase.clone();
+
+        let should_auto = self.mode == "down" && (self.auto_next || (was_phase == "focus" && had_more_queue));
+        if should_auto && next_dur > 0 {
+            self.start_running(now);
+            self.fin = 0;
+        }
+
+        self.persist_to_state(state, ticked_tasks.as_deref());
+
+        if self.nt {
+            let (title, body) = match was_phase.as_str() {
+                "focus" => ("Hết giờ tập trung", if should_auto { "Chuyển sang pha tiếp theo." } else { "Nghỉ một chút nhé." }),
+                _ => ("Hết giờ nghỉ", if should_auto { "Bắt đầu phiên Focus mới." } else { "Sẵn sàng cho phiên tiếp theo." }),
+            };
+            let _ = app.notification().builder().title(title).body(body).show();
+        }
+
+        let payload = self.snapshot_json();
+        if let Some(w) = app.get_webview_window("main") {
+            let _ = w.eval(&format!("window.pomoOnFinish&&window.pomoOnFinish({payload})"));
+        }
+        glint_eval(app, "window.glintPomoFin&&window.glintPomoFin()");
+    }
+}
+
+fn push_pomo_sync(app: &tauri::AppHandle, snap: &Value) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.eval(&format!("window.pomoSync&&window.pomoSync({snap})"));
+    }
+    glint_eval(app, &format!("window.glintPomoSync&&window.glintPomoSync({snap})"));
+}
+
+fn pomo_exec(app: &tauri::AppHandle, state: &AppState, cmd: &str, arg: Value) -> Value {
+    let mut eng = state.pomo.lock().unwrap();
+    let now = now_ms();
+    let mut ticked_tasks: Option<Vec<Value>> = None;
+
+    match cmd {
+        "toggle" => {
+            if eng.run {
+                eng.pause_running(now);
+            } else {
+                eng.start_running(now);
+            }
+        }
+        "reset" => {
+            eng.credit_focus_seconds(now);
+            if eng.phase == "focus" && eng.worked_sec >= 60 {
+                let completed = eng.mode == "up" || (eng.total > 0 && eng.worked_sec * 100 >= eng.total * 80);
+                if completed {
+                    eng.done += 1;
+                    eng.increment_completed_stat();
+                }
+                let nm = eng.current_session_name();
+                let d = eng.worked_sec;
+                eng.push_history(now, "focus", completed, &nm, d);
+            }
+            let dur = if eng.mode == "up" && eng.phase == "focus" { 0 } else { eng.phase_dur(&eng.phase) };
+            eng.reset_runtime(dur);
+            eng.fin = 0;
+        }
+        "skip" => {
+            eng.credit_focus_seconds(now);
+            if eng.phase == "focus" && eng.worked_sec >= 60 {
+                let completed = eng.total > 0 && eng.worked_sec * 100 >= eng.total * 80;
+                if completed {
+                    eng.done += 1;
+                    eng.increment_completed_stat();
+                }
+                let nm = eng.current_session_name();
+                let d = eng.worked_sec;
+                eng.push_history(now, "focus", completed, &nm, d);
+                if eng.pq.len() > 1 {
+                    eng.advance_pq_after_focus();
+                }
+            }
+            if eng.mode == "up" {
+                eng.phase = "focus".to_string();
+                eng.reset_runtime(0);
+            } else {
+                eng.phase = if eng.phase == "focus" { "short" } else { "focus" }.to_string();
+                let dur = eng.phase_dur(&eng.phase);
+                eng.reset_runtime(dur);
+            }
+            eng.fin = 0;
+        }
+        "set_mode" => {
+            let m = arg.as_str().unwrap_or("down");
+            let new_mode = if m == "up" { "up" } else { "down" };
+            if eng.mode != new_mode {
+                eng.credit_focus_seconds(now);
+                eng.mode = new_mode.to_string();
+                eng.phase = "focus".to_string();
+                let dur = if new_mode == "up" { 0 } else { eng.phase_dur("focus") };
+                eng.reset_runtime(dur);
+                eng.fin = 0;
+            }
+        }
+        "set_phase" => {
+            let ph = arg.as_str().unwrap_or("focus");
+            let new_ph = match ph {
+                "short" => "short",
+                "long" => "long",
+                _ => "focus",
+            };
+            if eng.mode == "down" {
+                eng.credit_focus_seconds(now);
+                eng.phase = new_ph.to_string();
+                let dur = eng.phase_dur(new_ph);
+                eng.reset_runtime(dur);
+                eng.fin = 0;
+            }
+        }
+        "set_preset" => {
+            let pr = arg.as_str().unwrap_or("25/5");
+            eng.preset = pr.to_string();
+            match pr {
+                "25/5" => { eng.pt_focus = 1500; eng.pt_short = 300; eng.pt_long = 900; }
+                "50/10" => { eng.pt_focus = 3000; eng.pt_short = 600; eng.pt_long = 1200; }
+                "90/20" => { eng.pt_focus = 5400; eng.pt_short = 1200; eng.pt_long = 1800; }
+                _ => {}
+            }
+            if eng.mode == "down" && !eng.run && eng.left == eng.total {
+                let dur = eng.phase_dur(&eng.phase);
+                eng.total = dur;
+                eng.left = dur;
+            }
+        }
+        "set_times" => {
+            if let Some(f) = arg.get("focus").and_then(|v| v.as_i64()) {
+                eng.pt_focus = f.clamp(1, 10800);
+            }
+            if let Some(s) = arg.get("short").and_then(|v| v.as_i64()) {
+                eng.pt_short = s.clamp(1, 10800);
+            }
+            if let Some(l) = arg.get("long").and_then(|v| v.as_i64()) {
+                eng.pt_long = l.clamp(1, 10800);
+            }
+            if let Some(r) = arg.get("maxRounds").and_then(|v| v.as_i64()) {
+                eng.max_rounds = r.clamp(1, 12);
+                if eng.round > eng.max_rounds { eng.round = eng.max_rounds; }
+            }
+            eng.preset = "custom".to_string();
+            if eng.mode == "down" && !eng.run && eng.left == eng.total {
+                let dur = eng.phase_dur(&eng.phase);
+                eng.total = dur;
+                eng.left = dur;
+            }
+        }
+        "set_until" => {
+            let hhmm = arg.as_str().unwrap_or("");
+            if eng.mode == "down" {
+                if let Some((target_ms, _)) = parse_hhmm_target_ms(hhmm, now) {
+                    let secs = ((target_ms - now) as f64 / 1000.0).ceil().max(1.0) as i64;
+                    if eng.run {
+                        eng.end_ms = target_ms;
+                        eng.left = secs;
+                        eng.total = eng.worked_sec + secs;
+                    } else {
+                        eng.total = secs;
+                        eng.left = secs;
+                        eng.end_ms = target_ms;
+                    }
+                }
+            }
+        }
+        "set_opts" => {
+            if let Some(v) = arg.get("fixEnd").and_then(|v| v.as_bool()) {
+                eng.fix_end = v;
+            }
+            if let Some(v) = arg.get("autoNext").and_then(|v| v.as_bool()) {
+                eng.auto_next = v;
+            }
+            if let Some(v) = arg.get("autoTick").and_then(|v| v.as_bool()) {
+                eng.auto_tick = v;
+            }
+        }
+        "set_pq" => {
+            if let Some(arr) = arg.as_array() {
+                if !arr.is_empty() {
+                    eng.pq = arr.clone();
+                    if eng.mode == "down" && eng.phase == "focus" && !eng.run && eng.left == eng.total {
+                        let dur = eng.phase_dur("focus");
+                        eng.total = dur;
+                        eng.left = dur;
+                    }
+                }
+            }
+        }
+        "extend_5m" => {
+            if eng.fin > 0 {
+                let target_ph = if eng.was.is_empty() { "focus" } else { &eng.was };
+                eng.phase = target_ph.to_string();
+                eng.reset_runtime(300);
+                eng.start_running(now);
+            } else if eng.is_countdown() {
+                eng.total += 300;
+                eng.left += 300;
+                if eng.run {
+                    eng.end_ms += 300_000;
+                }
+            }
+        }
+        "start_break" => {
+            let brk = if eng.phase == "long" { "long" } else { "short" };
+            eng.phase = brk.to_string();
+            let dur = eng.phase_dur(brk);
+            eng.reset_runtime(dur);
+            eng.start_running(now);
+        }
+        "start_focus" => {
+            eng.phase = "focus".to_string();
+            let dur = if eng.mode == "up" { 0 } else { eng.phase_dur("focus") };
+            eng.reset_runtime(dur);
+            eng.start_running(now);
+        }
+        "finish_task" => {
+            if eng.mode == "up" && eng.phase == "focus" {
+                eng.credit_focus_seconds(now);
+                let completed = eng.worked_sec >= 60;
+                if completed {
+                    eng.done += 1;
+                    eng.increment_completed_stat();
+                }
+                let nm = eng.current_session_name();
+                let d = eng.worked_sec;
+                if d > 0 {
+                    eng.push_history(now, "focus", completed, &nm, d);
+                }
+                let attached: Vec<Value> = eng.pq.first()
+                    .and_then(|q| q.get("k"))
+                    .and_then(|k| k.as_array())
+                    .map(|arr| arr.iter().filter(|x| x.is_object()).cloned().collect())
+                    .unwrap_or_default();
+                if !attached.is_empty() {
+                    ticked_tasks = Some(attached);
+                }
+                eng.advance_pq_after_focus();
+                let was_running = eng.run;
+                eng.reset_runtime(0);
+                if was_running {
+                    eng.start_running(now);
+                }
+            }
+        }
+        "flow_break" => {
+            if eng.mode == "up" && eng.phase == "focus" {
+                eng.credit_focus_seconds(now);
+                if eng.worked_sec >= 60 {
+                    eng.done += 1;
+                    eng.increment_completed_stat();
+                    let nm = eng.current_session_name();
+                    let d = eng.worked_sec;
+                    eng.push_history(now, "focus", true, &nm, d);
+                }
+                let suggested = (eng.worked_sec / 5).max(60);
+                eng.phase = "short".to_string();
+                eng.reset_runtime(suggested);
+                eng.start_running(now);
+            }
+        }
+        "confirm_tasks" => {
+            let dismiss = arg.get("dismiss").and_then(|v| v.as_bool()).unwrap_or(false);
+            if !dismiss {
+                if let Some(pc) = eng.pending_confirm.clone() {
+                    let tasks = pc.get("tasks").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+                    let checks = arg.get("checked").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+                    let selected: Vec<Value> = tasks
+                        .into_iter()
+                        .enumerate()
+                        .filter(|(i, _)| checks.get(*i).and_then(|b| b.as_bool()).unwrap_or(true))
+                        .map(|(_, t)| t)
+                        .collect();
+                    if !selected.is_empty() {
+                        ticked_tasks = Some(selected);
+                    }
+                    eng.advance_pq_after_focus();
+                }
+            }
+            eng.pending_confirm = None;
+        }
+        _ => {}
+    }
+
+    eng.persist_to_state(state, ticked_tasks.as_deref());
+    let snap = eng.snapshot_json();
+    drop(eng);
+    if ticked_tasks.is_some() {
+        if let Some(w) = app.get_webview_window("main") {
+            let _ = w.eval("window.pomoReloadNotes&&window.pomoReloadNotes()");
+        }
+    }
+    push_pomo_sync(app, &snap);
+    snap
+}
 
 fn start_bg_worker(app: tauri::AppHandle) {
     std::thread::spawn(move || {
         let mut eye_next: Option<Instant> = None;
+        let mut ram_ticks: u32 = 0;
         loop {
-            std::thread::sleep(Duration::from_secs(1));
+            std::thread::sleep(Duration::from_millis(250));
             let state = app.state::<AppState>();
+            ram_ticks = ram_ticks.wrapping_add(1);
+            if ram_ticks >= 240 {
+                ram_ticks = 0;
+                let st_ram = state.read_state_json().get("ram").and_then(|v| v.as_bool()).unwrap_or(false);
+                if st_ram {
+                    let main_idle = match app.get_webview_window("main") {
+                        None => true,
+                        Some(w) => w.is_minimized().unwrap_or(false),
+                    };
+                    if main_idle {
+                        trim_working_set();
+                    }
+                }
+            }
 
             if state.hk_suspended.load(Ordering::Relaxed) {
                 let expired = state
@@ -2941,63 +3944,51 @@ fn start_bg_worker(app: tauri::AppHandle) {
                 }
             }
 
-            if app.get_webview_window("main").is_some() {
+            let main_open = app.get_webview_window("main").is_some();
+
+            // Tick lõi Pomodoro duy nhất ở Rust
+            {
+                let mut eng = state.pomo.lock().unwrap();
+                if eng.run {
+                    if !main_open && !eng.bg_pomo {
+                        eng.pause_running(now_ms());
+                        eng.persist_to_state(&state, None);
+                    } else {
+                        let now = now_ms();
+                        if eng.is_countdown() {
+                            let new_left = ((eng.end_ms - now) as f64 / 1000.0).ceil().max(0.0) as i64;
+                            eng.left = new_left;
+                            if eng.phase == "focus" {
+                                eng.credit_focus_seconds(now);
+                            }
+                            if new_left <= 0 {
+                                eng.finish_countdown(&app, &state);
+                            } else if eng.dirty_save && eng.last_disk_save.elapsed() >= Duration::from_secs(15) {
+                                eng.persist_to_state(&state, None);
+                            }
+                        } else {
+                            eng.left = ((now - eng.end_ms).max(0)) / 1000;
+                            if eng.phase == "focus" {
+                                eng.credit_focus_seconds(now);
+                            }
+                            if eng.dirty_save && eng.last_disk_save.elapsed() >= Duration::from_secs(15) {
+                                eng.persist_to_state(&state, None);
+                            }
+                        }
+                    }
+                }
+            }
+
+            if main_open {
                 eye_next = None;
                 continue;
             }
 
-            let mut st = state.read_state_json();
+            let st = state.read_state_json();
             let bg_pomo = st.get("bgPomo").and_then(|v| v.as_bool()).unwrap_or(true);
             if !bg_pomo {
                 eye_next = None;
                 continue;
-            }
-
-            let nt_on = st.get("nt").and_then(|v| v.as_bool()).unwrap_or(true);
-            let mut changed = false;
-            if let Some(pomo) = st.get("pomo").cloned() {
-                let is_run = pomo.get("run").and_then(|v| v.as_bool()).unwrap_or(false);
-                let mode = pomo.get("mode").and_then(|v| v.as_str()).unwrap_or("down");
-                let end_ms = pomo.get("end").and_then(|v| v.as_i64()).unwrap_or(0);
-                let now = now_ms();
-                if is_run && mode != "up" && end_ms > 0 && now >= end_ms {
-                    let was = pomo.get("m").and_then(|v| v.as_str()).unwrap_or("focus").to_string();
-                    let total = pomo.get("total").and_then(|v| v.as_i64()).unwrap_or(0);
-                    let nm = pomo.get("nm").and_then(|v| v.as_str()).unwrap_or("").to_string();
-                    let done = pomo.get("done").and_then(|v| v.as_i64()).unwrap_or(0)
-                        + if was == "focus" { 1 } else { 0 };
-                    if let Some(obj) = st.get_mut("pomo").and_then(|v| v.as_object_mut()) {
-                        obj.insert("run".into(), json!(false));
-                        obj.insert("left".into(), json!(0));
-                        obj.insert("fin".into(), json!(now));
-                        obj.insert("was".into(), json!(was));
-                        obj.insert("done".into(), json!(done));
-                    }
-                    if let Some(hist) = st.get_mut("pomoHistory").and_then(|v| v.as_array_mut()) {
-                        hist.insert(0, json!({
-                            "time": now,
-                            "type": if mode == "until" { "focus" } else { &was },
-                            "completed": true,
-                            "n": nm,
-                            "d": total
-                        }));
-                        if hist.len() > 2000 { hist.truncate(2000); }
-                    }
-                    changed = true;
-                    if nt_on {
-                        let (title, body) = if mode == "until" {
-                            ("Hết giờ", "Đã đến giờ hẹn Pomodoro!")
-                        } else if was == "focus" {
-                            ("Hết giờ tập trung", "Nghỉ một chút nhé.")
-                        } else {
-                            ("Hết giờ nghỉ", "Sẵn sàng cho phiên tiếp theo.")
-                        };
-                        let _ = app.notification().builder().title(title).body(body).show();
-                    }
-                }
-            }
-            if changed {
-                let _ = write_atomic(&state.save_lock, &state.state_path(), st.to_string().as_bytes());
             }
 
             let eye_on = st.get("eye").and_then(|e| e.get("on")).and_then(|v| v.as_bool()).unwrap_or(true);
@@ -3059,12 +4050,24 @@ fn paint_titlebar(window: &WebviewWindow, dark: bool, bg: &str, fg: &str) {
 // 10. CÁC HÀM XỬ LÝ NGHIỆP VỤ (ẢNH NỀN, XUẤT GHI CHÚ)
 // ============================================================================
 
+/* Mở hộp thoại rfd trên thread mới: thread worker của Tauri đã bị luồng media
+   đặt COM ở chế độ MTA (CoInitializeEx MULTITHREADED), khiến rfd xin STA thất bại
+   (RPC_E_CHANGED_MODE) và nuốt lỗi thành None -> dialog không hiện. Thread mới có
+   COM trắng nên STA khởi tạo được. */
+fn dialog_thread<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> Option<T> {
+    std::thread::spawn(f).join().ok()
+}
+
 fn bg_pick(window: &WebviewWindow) -> Value {
-    let picked = rfd::FileDialog::new()
-        .set_title("Chọn ảnh nền")
-        .set_parent(window)
-        .add_filter("Ảnh", &["png", "jpg", "jpeg", "webp", "bmp", "gif"])
-        .pick_file();
+    let win = window.clone();
+    let picked = dialog_thread(move || {
+        rfd::FileDialog::new()
+            .set_title("Chọn ảnh nền")
+            .set_parent(&win)
+            .add_filter("Ảnh", &["png", "jpg", "jpeg", "webp", "bmp", "gif"])
+            .pick_file()
+    })
+    .flatten();
 
     let Some(path) = picked else { return Value::Null };
     let Ok(meta) = fs::metadata(&path) else {
@@ -3119,12 +4122,16 @@ fn export_notes(state: &AppState, window: &WebviewWindow, ids_arg: Option<&Value
     }
     let md = lines.join("\n");
 
-    let Some(mut path) = rfd::FileDialog::new()
-        .set_title("Xuất ghi chú ra Markdown")
-        .set_parent(window)
-        .set_file_name("FocusWind_Notes.md")
-        .add_filter("Markdown (*.md)", &["md"])
-        .save_file()
+    let win = window.clone();
+    let Some(mut path) = dialog_thread(move || {
+        rfd::FileDialog::new()
+            .set_title("Xuất ghi chú ra Markdown")
+            .set_parent(&win)
+            .set_file_name("FocusWind_Notes.md")
+            .add_filter("Markdown (*.md)", &["md"])
+            .save_file()
+    })
+    .flatten()
     else {
         return json!({ "ok": false, "msg": "Đã hủy" });
     };
@@ -3204,9 +4211,41 @@ async fn api_call(
         "save" => {
             let data = arg_str(&args, 0);
             if !data.is_empty() {
-                write_atomic(&state.save_lock, &state.state_path(), data.as_bytes())?;
+                if let Ok(mut parsed) = serde_json::from_str::<Value>(&data) {
+                    let mut eng = state.pomo.lock().unwrap();
+                    if let Some(nt) = parsed.get("nt").and_then(|v| v.as_bool()) { eng.nt = nt; }
+                    if let Some(bg) = parsed.get("bgPomo").and_then(|v| v.as_bool()) { eng.bg_pomo = bg; }
+                    if let Some(obj) = parsed.as_object_mut() {
+                        obj.insert("pomo".into(), eng.to_pomo_json());
+                        obj.insert("pt".into(), json!({ "focus": eng.pt_focus, "short": eng.pt_short, "long": eng.pt_long }));
+                        obj.insert("pq".into(), Value::Array(eng.pq.clone()));
+                        obj.insert("pa".into(), json!(eng.auto_next));
+                        obj.insert("stats".into(), eng.stats.clone());
+                        obj.insert("pomoHistory".into(), Value::Array(eng.history.clone()));
+                    }
+                    write_atomic(&state.save_lock, &state.state_path(), parsed.to_string().as_bytes())?;
+                } else {
+                    write_atomic(&state.save_lock, &state.state_path(), data.as_bytes())?;
+                }
             }
             Value::Null
+        }
+        "ram_trim" => {
+            trim_working_set();
+            Value::Null
+        }
+        "win_ready" => {
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = w.show();
+                let _ = w.set_focus();
+            }
+            Value::Null
+        }
+        "pomo_state" => state.pomo.lock().unwrap().snapshot_json(),
+        "pomo_cmd" => {
+            let cmd = arg_str(&args, 0);
+            let arg = args.get(1).cloned().unwrap_or(Value::Null);
+            pomo_exec(&app, &state, &cmd, arg)
         }
         "state_ver" => {
             let ver = fs::metadata(state.state_path())
@@ -3249,7 +4288,12 @@ async fn api_call(
             let key = arg_str(&args, 0);
             let on = arg_bool(&args, 1, false);
             let vol = arg_i64(&args, 2, 60).clamp(0, 100) as u8;
-            let _ = state.audio_tx.send(AudioCmd::AmbSet { key, on, vol });
+            let _ = state.audio_tx.send(AudioCmd::AmbSet { key: key.clone(), on, vol });
+            /* Thanh bên Widget là cửa sổ Glint riêng: báo sang để nút bật/tắt đổi màu ngay khi bấm ở cửa sổ chính */
+            if let Some(w) = app.get_webview_window("glint") {
+                let payload = json!({ "key": key, "on": on, "val": vol });
+                let _ = w.eval(&format!("window.sbAmbWidget&&window.sbAmbWidget({payload})"));
+            }
             json!(true)
         }
         "amb_pause" => {
@@ -3410,9 +4454,9 @@ async fn api_call(
             g.dragging = false;
             Value::Null
         }
-        "pomo_toggle" => { to_main_action(&app, "pomo_toggle"); Value::Null }
-        "pomo_skip" => { to_main_action(&app, "pomo_skip"); Value::Null }
-        "pomo_reset" => { to_main_action(&app, "pomo_reset"); Value::Null }
+        "pomo_toggle" => pomo_exec(&app, &state, "toggle", Value::Null),
+        "pomo_skip" => pomo_exec(&app, &state, "skip", Value::Null),
+        "pomo_reset" => pomo_exec(&app, &state, "reset", Value::Null),
         "note_add" => { to_main_action(&app, "note_add"); Value::Null }
 
         // --- Đồng bộ 2 chiều Thanh bên Widget <-> Cửa sổ chính / state.json ---
@@ -3486,12 +4530,16 @@ async fn api_call(
             json!(true)
         }
         "pick_shortcut_file" => {
-            let picked = rfd::FileDialog::new()
-                .set_title("Chọn tệp hoặc ứng dụng")
-                .set_parent(&window)
-                .add_filter("Ứng dụng & Shortcut", &["exe", "lnk", "bat", "cmd"])
-                .add_filter("Tất cả tệp", &["*"])
-                .pick_file();
+            let win = window.clone();
+            let picked = dialog_thread(move || {
+                rfd::FileDialog::new()
+                    .set_title("Chọn tệp hoặc ứng dụng")
+                    .set_parent(&win)
+                    .add_filter("Ứng dụng & Shortcut", &["exe", "lnk", "bat", "cmd"])
+                    .add_filter("Tất cả tệp", &["*"])
+                    .pick_file()
+            })
+            .flatten();
             match picked {
                 Some(p) => json!({ "ok": true, "path": p.to_string_lossy() }),
                 None => json!({ "ok": false, "msg": "" }),
@@ -3523,7 +4571,10 @@ async fn api_call(
                                 show_or_recreate_main(&app);
                             }
                         }
-                        "pomo_toggle" | "pomo_skip" | "pomo_reset" | "note_add" | "amb_toggle" => {
+                        "pomo_toggle" => { pomo_exec(&app, &state, "toggle", Value::Null); }
+                        "pomo_skip" => { pomo_exec(&app, &state, "skip", Value::Null); }
+                        "pomo_reset" => { pomo_exec(&app, &state, "reset", Value::Null); }
+                        "note_add" | "amb_toggle" => {
                             to_main_action(&app, &tgt);
                         }
                         "music_play" => press_media(&app, &state, "play"),
@@ -3684,8 +4735,22 @@ async fn api_call(
 // ============================================================================
 
 fn main() {
+    let app_state = AppState::new();
+    if app_state
+        .read_state_json()
+        .get("ram")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false)
+        && std::env::var_os("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS").is_none()
+    {
+        std::env::set_var(
+            "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS",
+            "--renderer-process-limit=1 --disable-gpu-shader-disk-cache",
+        );
+    }
+
     let app = tauri::Builder::default()
-        .manage(AppState::new())
+        .manage(app_state)
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
             let mut open_act = None;
@@ -3738,10 +4803,22 @@ fn main() {
             if let Some(w) = app.get_webview_window("main") {
                 if tray_only {
                     let _ = w.destroy();
-                } else if let Some((x, y, width, height, max)) = load_win_pos(&state) {
-                    let _ = w.set_size(LogicalSize::new(width, height));
-                    let _ = w.set_position(LogicalPosition::new(x, y));
-                    if max { let _ = w.maximize(); }
+                } else {
+                    if let Some((x, y, width, height, max)) = load_win_pos(&state) {
+                        let _ = w.set_size(LogicalSize::new(width, height));
+                        let _ = w.set_position(LogicalPosition::new(x, y));
+                        if max { let _ = w.maximize(); }
+                    }
+                    let app_c = handle.clone();
+                    std::thread::spawn(move || {
+                        std::thread::sleep(Duration::from_millis(1500));
+                        if let Some(win) = app_c.get_webview_window("main") {
+                            if !win.is_visible().unwrap_or(true) {
+                                let _ = win.show();
+                                let _ = win.set_focus();
+                            }
+                        }
+                    });
                 }
             }
 
@@ -3790,6 +4867,11 @@ fn main() {
                     if !gk {
                         api.prevent_close();
                         quit_all(app);
+                    } else if st.get("ram").and_then(|v| v.as_bool()).unwrap_or(false) {
+                        std::thread::spawn(|| {
+                            std::thread::sleep(Duration::from_millis(350));
+                            trim_working_set();
+                        });
                     }
                 }
                 _ => {}

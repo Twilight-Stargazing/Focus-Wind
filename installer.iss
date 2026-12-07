@@ -31,7 +31,14 @@ Source: "dist\FocusWind\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdir
 [Icons]
 Name: "{autoprograms}\Focus Wind"; Filename: "{app}\FocusWind.exe"
 Name: "{autodesktop}\Focus Wind"; Filename: "{app}\FocusWind.exe"; Tasks: desktopicon
-Name: "{userstartup}\Focus Wind"; Filename: "{app}\FocusWind.exe"; Parameters: "--tray"; Tasks: startupicon
+
+[InstallDelete]
+Type: files; Name: "{userstartup}\Focus Wind.lnk"
+
+[Registry]
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "FocusWind"; ValueData: """{app}\FocusWind.exe"" --tray"; Tasks: startupicon; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"; ValueName: "FocusWind"; Flags: dontcreatekey deletevalue; Tasks: startupicon
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"; ValueName: "FocusWind"; Flags: dontcreatekey uninsdeletevalue; Tasks: not startupicon
 
 [Run]
 Filename: "{app}\FocusWind.exe"; Description: "Mở Focus Wind"; Flags: nowait postinstall

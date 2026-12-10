@@ -7,7 +7,7 @@ where cargo >nul 2>nul || (echo Can cai Rust/Cargo truoc: https://rustup.rs & pa
 
 set "APPVER="
 for /f "tokens=3 delims== " %%V in ('findstr /r "^version *=" "src-tauri\Cargo.toml"') do if not defined APPVER set "APPVER=%%~V"
-if not defined APPVER set "APPVER=2.0.0"
+if not defined APPVER set "APPVER=2.0.1"
 echo Phien ban: %APPVER%
 
 pushd "src-tauri"

@@ -376,6 +376,8 @@ body.isl.sb #sbGrid{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-r
 /* Focus Wind 1.4 */
 .vw,#nl,.ed,.pomo-history .log,.page{overflow-x:hidden}
 .vw{overflow-wrap:anywhere;white-space:normal}.td span{min-width:0}
+/* bôi đen & copy được cả ghi chú ở chế độ Xem (body đặt user-select:none cho toàn UI) */
+.vw{user-select:text;-webkit-user-select:text}
 .vw .mh1{font-size:24px;font-weight:600;margin:10px 0 4px}.vw .mh2{font-size:20px;font-weight:600;margin:8px 0 4px}.vw .mh3{font-size:17px;font-weight:600;margin:6px 0 2px}
 .vw .li{padding-left:16px;text-indent:-14px}
 .ed{overflow-y:auto;min-height:0;cursor:text;display:flex;flex-direction:column;gap:2px}
@@ -494,7 +496,7 @@ body.isl.sb #sbGrid{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-r
 .mpz.big b{font-size:15px;font-weight:600;color:var(--fg)}
 .mpz.big .s{font-size:12.5px;line-height:1.5;max-width:340px}
 .mpr{display:flex;align-items:center;gap:12px;height:42px;padding:0 6px 0 10px;border-radius:6px;transition:background .15s}
-.mpr:hover{background:var(--s1)}.mpr.on{background:color-mix(in srgb,var(--acc) 22%,transparent)}.mpr.ov{box-shadow:0 -2px 0 var(--acc)}
+.mpr:hover{background:var(--s1)}.mpr.on{background:color-mix(in srgb,var(--acc) 22%,transparent)}.mpr.ov{box-shadow:0 -2px 0 var(--acc)}.mpr.dg{opacity:.35}
 .mpr .ic{font-size:14px;color:var(--fg2)}.mpr.on .ic{color:var(--acc)}.mpr .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mpr.on .nm{font-weight:600}
 .mpr.bad .nm{opacity:.45;text-decoration:line-through}
 .mpr .x{width:28px;height:28px;border:0;border-radius:4px;background:none;color:var(--fg2)}.mpr .x:hover{background:var(--s2);color:var(--fg)}.mpr .x .ic{font-size:11px}
@@ -510,7 +512,17 @@ body.isl.sb #sbGrid{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-r
 .vw.lg>*{content-visibility:auto;contain-intrinsic-size:auto 28px}
 .ft{display:block;width:100%;min-height:0;overflow-y:auto;overflow-x:hidden;cursor:text}
 
-#p-set .card+.card{margin-top:0}#p-set .card:not([hidden])~.card:not([hidden]){margin-top:12px}#p-set [data-st][hidden]{display:none}#sTabs{flex-wrap:wrap}
+#p-set .card+.card{margin-top:0}#p-set .card:not([hidden])~.card:not([hidden]){margin-top:12px}#p-set [data-st][hidden]{display:none}
+/* Cài đặt kiểu "mở folder": danh sách dọc bên trái, nội dung + breadcrumb bên phải */
+.setwrap{display:grid;grid-template-columns:minmax(160px,220px) minmax(0,1fr);gap:22px;align-items:start}
+.setnav{display:flex;flex-direction:column;gap:2px;position:sticky;top:0}
+.setnav button{display:flex;align-items:center;height:38px;padding:0 14px;border:0;border-radius:6px;background:none;color:var(--fg2);font:inherit;text-align:left;transition:background .15s,color .15s}
+.setnav button:hover{background:var(--s2);color:var(--fg)}
+.setnav button.on{background:var(--s2);color:var(--fg);font-weight:600;box-shadow:inset 3px 0 0 var(--acc)}
+.setcrumb{display:flex;align-items:center;gap:6px;margin-bottom:12px;color:var(--fg2);font-size:13px}
+.setcrumb i{font-size:12px}
+.setcrumb b{color:var(--fg);font-weight:600}
+@media(max-width:760px){.setwrap{grid-template-columns:1fr}.setnav{flex-direction:row;flex-wrap:wrap;position:static}}
 .hk-top{display:flex;gap:14px;align-items:center;justify-content:space-between;padding-bottom:6px}.hk-top .sub{flex:1}
 #hkl .gh:first-child{border-top:0;padding-top:0}
 .ak{font:inherit;font-size:12px;padding:4px 10px;border-radius:6px;background:var(--s1);border:1px solid var(--line);color:var(--fg);white-space:nowrap}
@@ -605,7 +617,7 @@ body.isl.sb #sbGrid{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-r
 <div id=pvTimer class=pgrid><div class="card pm"><div class=seg id=pmMode><button data-mm=down class=on>Đếm ngược</button><button data-mm=up>Bấm giờ</button></div>
 <div class=pomo-phases id=sg><button data-m=focus class=on><i class=dot></i>Focus</button><button data-m=short><i class=dot></i>Nghỉ ngắn</button><button data-m=long><i class=dot></i>Nghỉ dài</button><span class=pomo-round id=pRound>· vòng 1/4</span></div>
 <div class=rg><div class=ct><div id=pt>25:00</div><div class=sub id=pl></div><div class=sub id=pTaskT></div></div><div class=pbar><i id=pr></i></div></div>
-<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px"><button class="btn pri" id=ps></button><button class="btn" id=pTaskDoneBtn hidden><i class=ic>&#xE73E;</i>Xong việc</button><button class="btn" id=pFlowBreakBtn hidden><i class=ic>&#xE708;</i>Nghỉ</button><button class="btn" id=prs><i class=ic>&#xE777;</i>Đặt lại</button><button class="btn" id=pk><i class=ic>&#xE893;</i>Bỏ qua</button></div>
+<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px"><button class="btn pri" id=ps></button><button class="btn" id=pTaskDoneBtn hidden><i class=ic>&#xE73E;</i>Xong việc</button><button class="btn" id=pFlowBreakBtn hidden><i class=ic>&#xE708;</i>Nghỉ</button><button class="btn" id=prs><i class=ic>&#xE777;</i>Đặt lại</button></div>
 <div class=pomo-quick-task id=pqQuick><select class=sel id=pQuickSel aria-label="Chọn việc để gắn"></select><button class=btn id=pQuickAdd title="Gắn việc vào phiên đang chạy"><i class=ic>&#xE710;</i></button></div>
 <div class=pomo-presets id=pPresets><button data-pr="25/5">25/5</button><button data-pr="50/10">50/10</button><button data-pr="90/20">90/20</button><button data-pr="custom">Tùy chỉnh</button></div>
 <div class="pomo-time-edit" id=pTimeEdit hidden><label>Focus<input id=tF inputmode=numeric autocomplete=off placeholder="mm:ss" title="Nhập phút, phút:giây hoặc giờ:phút:giây (vd: 25, 0:30, 1:00:00)"></label><label>Nghỉ ngắn<input id=tS inputmode=numeric autocomplete=off placeholder="mm:ss" title="Nhập phút hoặc mm:ss"></label><label>Nghỉ dài<input id=tL inputmode=numeric autocomplete=off placeholder="mm:ss" title="Nhập phút hoặc mm:ss"></label><label>Số vòng<input id=tR inputmode=numeric autocomplete=off placeholder="4" title="Số phiên Focus trước khi Nghỉ dài (1-12)"></label></div>
@@ -647,8 +659,7 @@ body.isl.sb #sbGrid{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-r
 <div class=card><div class=gh>Cài đặt Glint</div>
 <div class=row><div><b>Kiểu hiển thị</b><div class=sub>Chọn dạng Viên thuốc ở mép trên hoặc Thanh bên Widget ở mép phải màn hình</div></div><select class=sel id=sGs><option value=island>Viên thuốc (mép trên)</option><option value=sidebar>Thanh bên Widget (mép phải)</option></select></div>
 <div class=row id=gWdRow><div><b>Chỉnh Widget</b><div class=sub>Mở trang Widget để sắp xếp lưới Widget cho Thanh bên</div></div><button class=btn id=gToWd><i class=ic>&#xE80A;</i>Mở Widget</button></div>
-<div class=row><div><b>Tự thu gọn</b><div class=sub>Khi Glint dính mép, tự thu về vạch/tab nhỏ sau khi bạn ngừng thao tác chuột/phím. Nút ghim giữ nó luôn mở.</div></div><input type=checkbox class=sw id=sGh></div>
-<div class=row id=ghDelayRow><div><b>Thu gọn sau</b><div class=sub>Số giây không thao tác chuột/phím thì Glint tự thu gọn (3-60)</div></div><div class=numf><input type=text inputmode=numeric maxlength=2 id=sGhD value=3 aria-label="Thu gọn sau (giây)" autocomplete=off><span>giây</span></div></div>
+<div class=row><div><b>Tự thu gọn</b><div class=sub>Khi Glint dính mép, tự thu về vạch/tab nhỏ ngay khi bạn rời chuột khỏi Glint. Nút ghim giữ nó luôn mở.</div></div><input type=checkbox class=sw id=sGh></div>
 <div class=row id=ghOpenRow><div><b>Cách mở lại</b><div class=sub>Rê chuột: rê vào vạch/tab để mở. Bấm: bấm vào vạch/tab để mở.</div></div><select class=sel id=sGhOpen><option value=hover>Rê chuột</option><option value=click>Bấm</option></select></div>
 <div class=row><div><b>Thu nhỏ xuống khay khi bấm X</b><div class=sub>Bật: bấm X chỉ ẩn cửa sổ, app + Glint + phím tắt chạy tiếp; mở lại từ icon khay. Tắt: bấm X thoát hẳn, không còn gì chạy nền.</div></div><input type=checkbox class=sw id=sGk></div>
 </div>
@@ -659,7 +670,11 @@ body.isl.sb #sbGrid{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-r
 <div class=sub id=wgHint hidden style="margin-bottom:12px">Glint đang ở kiểu Viên thuốc nên Widget chưa hiện. Chọn “Thanh bên Widget” ở trang Glint để dùng.</div>
 <div class=card id=sbCfgCard><div class=gh style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>Lưới Widget (tối đa 6×7 mỗi trang)</span><div style="display:flex;gap:6px"><button class="btn pri" id=sbAddW style="height:28px;padding:0 10px;font-size:12px">+ Thêm Widget</button><button class="btn" id=sbRevert disabled title="Bỏ các thay đổi chưa lưu, trở về như lần lưu gần nhất" style="height:28px;padding:0 10px;font-size:12px">Hoàn nguyên</button><button class="btn danger" id=sbReset style="height:28px;padding:0 10px;font-size:12px">Đặt lại</button><span class=sub id=sbDirty style="display:none;font-size:12px;color:#f5a524;align-self:center">Chưa lưu</span><button class="btn pri" id=sbSave disabled style="height:28px;padding:0 10px;font-size:12px">Lưu</button></div></div><div class=sub>Bấm vào ô trống để thêm Widget. Kéo Widget sang ô khác để di chuyển, kéo góc dưới bên phải để đổi kích thước, bấm vào Widget để sửa loại / nội dung. Mỗi trang tối đa 6×7 ô. Sửa xong bấm Lưu để áp lên Glint.</div><div class=sbe-bar><div class=sbe-pages id=sbePages></div><div class=sbe-tpls id=sbeTpls></div></div><div class=sbe-stage id=sbeStage><div class=sbe-slots id=sbeSlots></div><div class=sbe-grid id=sbeGrid></div></div></div>
 </section>
-<section class=page id=p-set><div class=hd><div class=hd-tabs><h1>Cài đặt</h1><div class=seg id=sTabs><button data-t=ui class=on>Giao diện</button><button data-t=ntf>Thông báo</button><button data-t=hk>Phím tắt</button><button data-t=perf>Hiệu năng</button><button data-t=sys>Hệ thống</button><button data-t=about>Giới thiệu</button></div></div></div>
+<section class=page id=p-set><div class=hd><h1>Cài đặt</h1></div>
+<div class=setwrap>
+<nav class=setnav id=sTabs><button data-t=ui class=on>Giao diện</button><button data-t=ntf>Thông báo</button><button data-t=hk>Phím tắt</button><button data-t=perf>Hiệu năng</button><button data-t=sys>Hệ thống</button><button data-t=about>Giới thiệu</button></nav>
+<div class=setbody>
+<div class=setcrumb><span>Cài đặt</span><i class=ic>&#xE76C;</i><b id=setCrumb>Giao diện</b></div>
 <div class=card data-st=about>
 <div class=abr><img src="icon.ico" alt=""><b>Focus Wind</b><span class=v>v<span id=abVer>…</span> · Twilight Stargazing</span><span class=lk><a id=abDc href="https://discord.gg/7pWeXW7cns" aria-label="Cộng đồng Discord"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:#5865f2"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.3.6a18.3 18.3 0 0 1 4.3 2.2 17.4 17.4 0 0 1-14.8 0A18.3 18.3 0 0 1 8.9 3.6L8.6 3a19.8 19.8 0 0 0-4.9 1.4C.5 9.1-.3 13.7.1 18.2a19.9 19.9 0 0 0 6 3l.8-1.3a12 12 0 0 1-1.9-.9l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-1.9.9l.8 1.3a19.9 19.9 0 0 0 6-3c.5-5.2-.7-9.8-2.8-13.8ZM8 15.3c-1.2 0-2.1-1.1-2.1-2.4S6.8 10.5 8 10.5s2.2 1.1 2.1 2.4c0 1.3-1 2.4-2.1 2.4Zm8 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-1 2.4-2.1 2.4Z"/></svg></a><a id=abGh href="https://github.com/Twilight-Stargazing/Focus-Wind" aria-label="Mã nguồn trên GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.7 2.6 1.2 3.3.9.1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.5-2.7 5.5-5.3 5.8.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6a11.5 11.5 0 0 0 7.7-10.9A11.5 11.5 0 0 0 12 .5Z"/></svg></a></span></div>
 <div class=row><div><b>Tự kiểm tra cập nhật</b><div class=sub>Bật: báo mọi bản mới. Tắt: chỉ báo bản lớn (2.0, 3.0...)</div></div><input type=checkbox class=sw id=sU></div>
@@ -701,6 +716,8 @@ body.isl.sb #sbGrid{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-r
 <div class=card data-st=hk>
 <div class=gh style="border-top:0;padding-top:0">Phím tắt trong app</div><div class=sub>Chỉ chạy khi cửa sổ Focus Wind đang được chọn, không ảnh hưởng ứng dụng khác.</div>
 <div id=akl></div>
+</div>
+</div>
 </div></section>
 </main>
 <div id=hz></div></div>
@@ -1074,6 +1091,20 @@ if(MP.pl===l.id){let c=MP.i;if(c===a)c=b;else{if(c>a)c--;if(c>=b)c++}MP.i=c}mpSa
 function mpDragScroll(){const b=MP.dg!=null&&$('#mpR');if(!b||MP.dy==null){MP.raf=0;return}
  const r=b.getBoundingClientRect(),m=44,v=MP.dy<r.top+m?MP.dy-r.top-m:MP.dy>r.bottom-m?MP.dy-r.bottom+m:0;
  if(v)b.scrollTop+=Math.max(-18,Math.min(18,v*0.4));MP.raf=requestAnimationFrame(mpDragScroll)}
+/* Kéo-thả bài hát bằng Pointer Events (WebView2 chặn HTML5 drag-and-drop nội bộ trang nên phải tự làm),
+   giống cách lưới Widget làm. Trả về index hàng đang nằm dưới con trỏ; null nếu ngoài danh sách. */
+function mpRowAt(y){const rows=$$('#mpR .mpr');for(const r of rows){const b=r.getBoundingClientRect();if(y<b.bottom)return r}return null}
+function mpDnD(r,i){if(r.onpointerdown)return;r.style.touchAction='none';
+ r.onpointerdown=e=>{if(e.button||e.target.closest('.x'))return;
+  const sy=e.clientY;let moved=false,tgt=null;r.setPointerCapture(e.pointerId);
+  r.onpointermove=ev=>{if(!moved){if(Math.abs(ev.clientY-sy)<6)return;moved=true;MP.dg=i;r.classList.add('dg');MP.raf=requestAnimationFrame(mpDragScroll)}
+   MP.dy=ev.clientY;const o=mpRowAt(ev.clientY);if(o!==tgt){if(tgt)tgt.classList.remove('ov');tgt=o;if(o&&o!==r)o.classList.add('ov')}};
+  const end=ev=>{r.onpointermove=r.onpointerup=r.onpointercancel=null;r.classList.remove('dg');try{r.releasePointerCapture(e.pointerId)}catch(_){}
+   const t=tgt;if(t)t.classList.remove('ov');MP.raf&&cancelAnimationFrame(MP.raf);MP.raf=0;MP.dy=null;
+   if(moved){const stop=ev2=>{ev2.stopImmediatePropagation();ev2.preventDefault()};r.addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>r.removeEventListener('click',stop,{capture:true}),60);
+    const tr=$('#mpLs .it.on');const over=ev.clientX<$('#mpR').getBoundingClientRect().left?$$('#mpLs .it').find(x=>{const b=x.getBoundingClientRect();return ev.clientY>=b.top&&ev.clientY<b.bottom}):null;
+    if(over&&over!==tr){MP.dg=i;mpCopy(MP.ls[$$('#mpLs .it').indexOf(over)])}else if(t&&t!==r){mpMove(i,+t.dataset.i)}}else MP.dg=null};
+  r.onpointerup=end;r.onpointercancel=end}}
 async function mpDel(i,e){const l=mpL(MP.sel),p=l&&l.t[i];if(!p)return;
 if(!await sureDel(e,'Xóa bài hát?',`Bỏ bài “${mpName(p)}” khỏi danh sách “${l.n}”? File trên máy không bị xóa.`,'Xóa'))return;
 l.t.splice(i,1);
@@ -1087,12 +1118,10 @@ async function mpClear(e){const l=mpL(MP.sel),q=l.id===1;
  await(q?waitAn(an($('#mpR'),[{opacity:1},{opacity:0}],{duration:180,fill:'forwards'}),260):lsFx($('#mpLs .it.on'),true));
  if(MP.pl===l.id){MA.pause();MP.pl=null;MP.i=-1;mpNow();mpPaint()}if(q)l.t=[];else{MP.ls=MP.ls.filter(x=>x!==l);MP.sel=1}delete MP.oo[l.id];mpSave();mpRender(q?0:'sw')}
 let mpSearchQ='',mpSearchRaw='',mpChunkId=0;
-function mpMakeRow(l,p,i){const r=h('div',{class:'mpr'+(MP.pl===l.id&&MP.i===i?' on':'')+(MP.bad.has(p)?' bad':''),style:'--i:'+Math.min(i,12),'data-i':i,draggable:true,title:p,
-onclick:e=>{if(!e.target.closest('.x'))mpPlay(l.id,i)},ondragstart:e=>{MP.dg=i;MP.dy=e.clientY;MP.raf||(MP.raf=requestAnimationFrame(mpDragScroll));e.dataTransfer.effectAllowed='copyMove'},
-ondragover:e=>{if(MP.dg!=null){e.preventDefault();r.classList.add('ov')}},ondragleave:()=>r.classList.remove('ov'),
-ondrop:e=>{e.preventDefault();r.classList.remove('ov');mpMove(MP.dg,i)},
-ondragend:()=>{MP.dg=null;MP.raf&&cancelAnimationFrame(MP.raf);MP.raf=0}},
-ico(MP.pl===l.id&&MP.i===i?'\uE767':'\uE700'),h('span',{class:'nm'},mpName(p)),h('button',{class:'x danger',title:'Xóa khỏi danh sách (giữ Shift để xóa ngay)',onclick:e=>mpDel(i,e)},ico('\uE711')));return r}
+function mpMakeRow(l,p,i){const r=h('div',{class:'mpr'+(MP.pl===l.id&&MP.i===i?' on':'')+(MP.bad.has(p)?' bad':''),style:'--i:'+Math.min(i,12),'data-i':i,title:'Kéo để đổi thứ tự, hoặc thả sang playlist khác bên trái',
+onclick:e=>{if(!e.target.closest('.x'))mpPlay(l.id,i)}},
+ico(MP.pl===l.id&&MP.i===i?'\uE767':'\uE700'),h('span',{class:'nm'},mpName(p)),h('button',{class:'x danger',title:'Xóa khỏi danh sách (giữ Shift để xóa ngay)',onclick:e=>mpDel(i,e)},ico('\uE711')));
+mpDnD(r,i);return r}
 function mpRows(l,box,sync){const items=l.t.map((p,i)=>[p,i]).filter(([p])=>!mpSearchQ||mpName(p).toLowerCase().includes(mpSearchQ));
  const rBox=box||h('div',{id:'mpR'});
  if(items.length<=25||sync){rBox.replaceChildren(...items.map(([p,i])=>mpMakeRow(l,p,i)));return rBox}
@@ -1146,7 +1175,7 @@ if(IS_TAURI){
  const syncAudio=async()=>{try{const st=await api('audio_state');if(!st)return;
   if(st.amb){apaused=!!st.amb_paused;Object.keys(A).forEach(k=>{if(st.amb[k]){const v=st.amb[k];if(A[k].on!==!!v.on||A[k].v!==+v.v){A[k].on=!!v.on;A[k].v=+v.v;A[k].ui&&A[k].ui()}}})}
   const m=st.mp;if(!m)return;
-  if(m.pl!=null&&m.idx>=0&&(MP.pl!==m.pl||MP.i!==m.idx)){MP.pl=m.pl;MP.i=m.idx;MA._has=true;mpMark()}
+  if((MP.pl==null||MP.i<0)&&m.pl!=null&&m.idx>=0){MP.pl=m.pl;MP.i=m.idx;MA._has=true;mpMark();mpPaint()} /* chỉ nhận lại (pl,idx) từ Rust lúc mở lại cửa sổ (JS chưa có bài); khi JS đang phát thì nó là nguồn chân lý, không để idx cũ của Rust ghi đè */
   MA._pos=m.pos||0;MA.duration=m.dur||0;
   if(m.error){api('mp_cmd','clear_ended');MA.onerror&&MA.onerror();return}
   if(m.ended){api('mp_cmd','clear_ended');MA.paused=true;MA.onended&&MA.onended();return}
@@ -1210,7 +1239,6 @@ function modeUi(){
  $('#pqARow').hidden=!down;
  $('#pTaskDoneBtn').hidden=!up;
  showPop($('#pFlowBreakBtn'),up&&secWorkedOrLeft(p)>0);
- $('#pk').hidden=up;
  $$('#pPresets button').forEach(b=>b.classList.toggle('on',b.dataset.pr===(p.preset||'25/5')));
  $('#pFixEnd').checked=!!p.fixEnd;
  $('#pqA').checked=!!S.pa;
@@ -1555,7 +1583,7 @@ function renderSbGrid(box,items,isEd,onClick,med,onSwap){
   else if(it.type==='ambient'){el.classList.add('sb-amb');const keys=[['rain','🌧️','Mưa'],['lofi','🎧','Lofi'],['fire','🔥','Lửa']];
    el.append(h('div',{class:'sb-wh'},h('span',0,'Âm thanh nền')),...keys.map(([k,ic,nm])=>{const st=()=>{S.amb=S.amb||{};return S.amb[k]||(S.amb[k]={on:false,v:50})};let v=st();
      const btn=h('button',{type:'button',class:v.on?'on':'',title:nm,onclick:e=>{e.stopPropagation();if(isEd)return;v=st();v.on=!v.on;btn.classList.toggle('on',v.on);api('amb_cmd','toggle',k,0)}},ic);
-     const rng=h('input',{type:'range',min:0,max:100,value:v.v||50,disabled:isEd,onclick:e=>e.stopPropagation(),oninput:e=>{if(isEd)return;v=st();v.v=+e.target.value;if(!v.on){v.on=true;btn.classList.add('on')}api('amb_cmd','vol',k,v.v)}});
+     const rng=h('input',{type:'range',min:0,max:100,value:v.v||50,disabled:isEd,'data-amb':k,style:'--v:'+(v.v||50)+'%',onclick:e=>e.stopPropagation(),oninput:e=>{if(isEd)return;v=st();v.v=+e.target.value;e.target.style.setProperty('--v',v.v+'%');if(!v.on){v.on=true;btn.classList.add('on')}api('amb_cmd','vol',k,v.v)}});
      return h('div',{class:'sb-amb-r'},btn,rng)}))}
   else if(it.type==='todo'){el.classList.add('sb-todo');const todos=sbTodos().slice(0,hh>=3?8:4);
    el.append(h('div',{class:'sb-wh'},h('span',0,'To-do từ ghi chú'),h('span',0,todos.length?todos.length+' việc':'Xong')),
@@ -1662,7 +1690,9 @@ const pfinCtl=was=>h('div',{class:'pfin-ctl'},
 const ctl=d=>!d[4]?[]:M[i]==='pomo'?(String(d[4]).startsWith('fin:')?[pfinCtl(d[4].slice(4))]:[h('div',{class:'ctl'},pbtn(d[4]),pskip())]):M[i]==='music'?[mctl(d[4])]:M[i]==='note'?[h('div',{class:'ctl'},+d[4]>1&&nnav(),nadd())]:[];
 window.glintPomoFin=()=>{pull().then(()=>{const pk=M.indexOf('pomo');if(pk>=0)goTo(pk)})};
 window.glintPomoSync=snap=>{if(!snap||!snap.pomo)return;S.pomo=snap.pomo;if(snap.stats)S.stats=snap.stats;if(M[i]==='pomo')draw();if(document.body.classList.contains('sb'))sbTick(sbGrid);peekPaint()};
-window.sbAmbWidget=d=>{if(!d)return;S.amb=S.amb||{};const a=S.amb[d.key]||(S.amb[d.key]={on:false,v:50});a.on=!!d.on;if(d.val!=null)a.v=d.val;if(document.body.classList.contains('sb'))sbDraw()}; /* cửa sổ chính đổi sound effect -> Thanh bên Widget cập nhật nút ngay */
+window.sbAmbWidget=d=>{if(!d)return;S.amb=S.amb||{};const a=S.amb[d.key]||(S.amb[d.key]={on:false,v:50});a.on=!!d.on;if(d.val!=null)a.v=d.val;
+ /* cập nhật tại chỗ, KHÔNG dựng lại lưới: dựng lại sẽ xoá mất slider đang được kéo ở widget */
+ const rng=sbGrid&&sbGrid.querySelector('input[data-amb="'+d.key+'"]');if(!rng)return;if(rng.value!=a.v)rng.value=a.v;rng.style.setProperty('--v',a.v+'%');rng.previousElementSibling&&rng.previousElementSibling.classList.toggle('on',a.on)}; /* cửa sổ chính đổi sound effect -> Thanh bên Widget cập nhật nút ngay */
 
 function draw(){const d=data(),same=last&&last.every((v,k)=>k===1||v===d[k]);if(last&&same&&d[1]===last[1])return;if(last&&same&&(M[i]==='clock'||M[i]==='pomo')){txb.textContent=d[1];last=d;if(M[i]==='pomo')pring();return}last=d;mount(d)}
 
@@ -1849,7 +1879,7 @@ if(k===' '&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.shiftKey&&!e.repeat){const t=e
 if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||(t.closest&&t.closest('button,a,summary,[role=button],[role=switch]'))))return;
 e.preventDefault();window.mpKey&&window.mpKey('play')}})}
 /* Cài đặt chia thẻ: chỉ ẩn/hiện các thẻ, mọi công tắc vẫn gắn theo id như cũ */
-function settingsInit(){const set=(t,fx)=>{$$('#sTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('#p-set [data-st]').forEach(c=>{const on=c.dataset.st===t;c.hidden=!on;if(on&&fx)an(c,[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:240})})};
+function settingsInit(){const set=(t,fx)=>{$$('#sTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));const bt=$('#sTabs button[data-t="'+t+'"]');if(bt)$('#setCrumb').textContent=bt.textContent;$$('#p-set [data-st]').forEach(c=>{const on=c.dataset.st===t;c.hidden=!on;if(on&&fx)an(c,[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:240})})};
 $$('#sTabs button').forEach(b=>b.onclick=()=>set(b.dataset.t,1));set('ui')}
 /* khởi động */
 const EYE='<svg viewBox="0 0 24 24" width=18 height=18 fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg>';
@@ -1879,11 +1909,11 @@ $('#pUntil').onchange=()=>{const v=$('#pUntil').value;if(/^\d{1,2}:\d{2}$/.test(
 $('#ps').onclick=()=>{ctx();pcmd('toggle')};window.pomoToggle=()=>$('#ps').click();
 window.pomoReset=()=>$('#prs').click();
 $('#prs').onclick=()=>pcmd('reset');
-window.pomoSkip=()=>pcmd('skip');$('#pk').onclick=window.pomoSkip;
+window.pomoSkip=()=>pcmd('skip');
 $('#pTaskDoneBtn').onclick=()=>pcmd('finish_task').then(()=>toast('Đã xong việc','Đã ghi nhận thời gian vào lịch sử'));
 $('#pFlowBreakBtn').onclick=()=>pcmd('flow_break');
 
-const ca=$('#ca'),sI=$('#sI'),sGs=$('#sGs'),sR=$('#sR'),sN=$('#sN'),sFt=$('#sFt'),sW=$('#sW'),sU=$('#sU'),sGh=$('#sGh'),sGhOpen=$('#sGhOpen'),sGhD=$('#sGhD'),sGk=$('#sGk'),P=[gp('gbg','bg1','bg2'),gp('gib','ib1','ib2')];
+const ca=$('#ca'),sI=$('#sI'),sGs=$('#sGs'),sR=$('#sR'),sN=$('#sN'),sFt=$('#sFt'),sW=$('#sW'),sU=$('#sU'),sGh=$('#sGh'),sGhOpen=$('#sGhOpen'),sGk=$('#sGk'),P=[gp('gbg','bg1','bg2'),gp('gib','ib1','ib2')];
 /* Trình chỉnh sửa Widget Thanh bên (lưới 6x5, nhiều trang, đổi cỡ, kéo thả, template) */
 /* Widget lưu thủ công: mọi thay đổi nằm trên bản nháp WD, bấm Lưu mới ghi vào cài đặt và áp lên Glint */
 const WD={ps:null,ci:0,dirty:false,fx:null,at:-1,pb:-1};
@@ -2058,7 +2088,7 @@ const sbeDraw=()=>{
   t.append(rs)})
 };
 /* tự thu gọn Glint: công tắc + thời gian chờ + cách mở lại */
-const ghUi=()=>{const g={...DEF2.gh,...(S.gh||{})};sGh.checked=g.on!==false;sGk.checked=S.gk!==false;sGhOpen.value=g.open==='click'?'click':'hover';sGhD.value=Math.max(3,Math.min(60,+g.delay||3));const d=!sGh.checked;sGhOpen.disabled=d;sGhD.disabled=d;$('#ghOpenRow').style.opacity=$('#ghDelayRow').style.opacity=d?'.45':'1'};
+const ghUi=()=>{const g={...DEF2.gh,...(S.gh||{})};sGh.checked=g.on!==false;sGk.checked=S.gk!==false;sGhOpen.value=g.open==='click'?'click':'hover';const d=!sGh.checked;sGhOpen.disabled=d;$('#ghOpenRow').style.opacity=d?'.45':'1'};
 /* mỗi chức năng của Glint có công tắc riêng; tắt Glint thì ẩn cả cụm này */
 const GP=[['note','Ghi chú','Xem nhanh ghi chú, chuyển ghi chú và thêm ghi chú mới'],['clock','Thời gian','Giờ, phút, giây và ngày hôm nay'],['music','Âm nhạc','Bài đang phát từ Spotify, SoundCloud, YouTube...'],['pomo','Pomodoro','Đếm ngược, bắt đầu hoặc tạm dừng ngay trên Glint'],['quote','Lời nhắn','Một lời nhắn ngẫu nhiên mỗi lần chuyển đến'],['mood','Tâm trạng','Tên tâm trạng và dòng tâm trạng cụ thể']],gSw={};
 $('#gpl').replaceChildren(...GP.map(([k,n,d])=>{const sw=h('input',{type:'checkbox',class:'sw'});gSw[k]=sw;
@@ -2096,9 +2126,9 @@ sW.onchange=async()=>{const want=sW.checked,ok=await api('autostart_set',want);i
 sU.onchange=async()=>{const want=sU.checked;if(!await api('update_auto_set',want)){sU.checked=!want;note(sU,'Lỗi','Không đổi được cài đặt cập nhật','err')}else note(sU,want?'Đã bật':'Đã tắt','Tự kiểm tra cập nhật')};
 $('#lnkBtn').onclick=async()=>{const r=await api('make_shortcut');if(r&&r.ok){S.lnk=r.path;save();$('#lnkSub').textContent='Lần trước lưu tại: '+r.path;note('#lnkBtn','Đã tạo shortcut',r.path)}else if(r&&r.msg&&r.msg!=='Đã hủy')note('#lnkBtn','Lỗi',r.msg,'err')};sR.onchange=()=>{S.ram=sR.checked;S.fx=!S.ram;theme();save();if(S.ram)api('ram_trim');note(sR,S.ram?'Đã bật tối ưu RAM':'Đã tắt tối ưu RAM',S.ram?'Đã tắt hiệu ứng và thu gọn bộ nhớ. Giới hạn tiến trình WebView2 áp dụng đầy đủ khi mở lại app.':'Đã bật lại hiệu ứng.')};
 sFt.onchange=()=>{S.font=sFt.value;theme();save()};
-const ghSet=()=>{let d=parseInt(sGhD.value,10);if(isNaN(d))d=+(S.gh&&S.gh.delay)||3;d=Math.max(3,Math.min(60,d));S.gh={on:sGh.checked,delay:d,open:sGhOpen.value==='click'?'click':'hover'};save();ghUi()};
+const ghSet=()=>{S.gh={on:sGh.checked,open:sGhOpen.value==='click'?'click':'hover'};save();ghUi()};
 sGk.onchange=()=>{S.gk=sGk.checked;save()};
-sGh.onchange=ghSet;sGhOpen.onchange=ghSet;sGhD.oninput=()=>{sGhD.value=sGhD.value.replace(/\D/g,'').slice(0,2)};sGhD.onchange=ghSet;sGhD.onkeydown=e=>{if(e.key==='Enter')sGhD.blur()};
+sGh.onchange=ghSet;sGhOpen.onchange=ghSet;
 sN.onchange=()=>{S.nt=sN.checked;save();if(S.nt)api('notify','Focus Wind','Đã bật thông báo Windows khi hết giờ.')};
 if($('#sBgPomo'))$('#sBgPomo').onchange=()=>{S.bgPomo=$('#sBgPomo').checked;save()};
 $('#eOn').onchange=()=>{S.eye={...S.eye,on:$('#eOn').checked};$('#eRow').style.display=$('#eRow2').style.display=$('#eOn').checked?'':'none';save()};

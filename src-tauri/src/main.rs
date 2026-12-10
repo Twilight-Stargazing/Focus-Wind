@@ -47,12 +47,12 @@ use windows::Win32::System::Registry::{
     HKEY, HKEY_CURRENT_USER, KEY_READ, REG_SZ,
 };
 use windows::Win32::System::Memory::{SetProcessWorkingSetSizeEx, SETPROCESSWORKINGSETSIZEEX_FLAGS};
-use windows::Win32::System::SystemInformation::{GetLocalTime, GetTickCount};
+use windows::Win32::System::SystemInformation::GetLocalTime;
 use windows::Win32::System::Threading::{GetCurrentProcess, GetCurrentThreadId};
 use windows::Win32::UI::Controls::MARGINS;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    GetAsyncKeyState, GetLastInputInfo, RegisterHotKey, SendInput, UnregisterHotKey,
-    HOT_KEY_MODIFIERS, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, LASTINPUTINFO,
+    GetAsyncKeyState, RegisterHotKey, SendInput, UnregisterHotKey,
+    HOT_KEY_MODIFIERS, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP,
     MOD_ALT, MOD_CONTROL, MOD_NOREPEAT, MOD_SHIFT, MOD_WIN, VIRTUAL_KEY,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
@@ -1015,7 +1015,6 @@ fn step_track_headless(state: &AppState, forward: bool) -> bool {
 #[derive(Clone, Copy)]
 struct GlintPrefs {
     on: bool,
-    delay: f64,
     hover_open: bool,
 }
 
@@ -1081,13 +1080,8 @@ fn read_glint_style(st: &Value) -> String {
 fn read_glint_prefs(st: &Value) -> GlintPrefs {
     let gh = st.get("gh").and_then(|v| v.as_object());
     let on = gh.and_then(|m| m.get("on")).and_then(|v| v.as_bool()).unwrap_or(true);
-    let delay = gh
-        .and_then(|m| m.get("delay"))
-        .and_then(|v| v.as_f64().or_else(|| v.as_i64().map(|i| i as f64)))
-        .unwrap_or(3.0)
-        .clamp(3.0, 60.0);
     let hover_open = gh.and_then(|m| m.get("open")).and_then(|v| v.as_str()) != Some("click");
-    GlintPrefs { on, delay, hover_open }
+    GlintPrefs { on, hover_open }
 }
 
 fn fx_on_state(st: &Value) -> bool {
@@ -1111,15 +1105,6 @@ fn monitor_rect_at(x: i32, y: i32) -> Option<RECT> {
         if hm.0.is_null() { return None; }
         let mut mi = MONITORINFO { cbSize: std::mem::size_of::<MONITORINFO>() as u32, ..Default::default() };
         if GetMonitorInfoW(hm, &mut mi).as_bool() { Some(mi.rcMonitor) } else { None }
-    }
-}
-
-fn idle_seconds() -> f64 {
-    unsafe {
-        let mut li = LASTINPUTINFO { cbSize: std::mem::size_of::<LASTINPUTINFO>() as u32, dwTime: 0 };
-        if !GetLastInputInfo(&mut li).as_bool() { return 0.0; }
-        let now = GetTickCount();
-        now.wrapping_sub(li.dwTime) as f64 / 1000.0
     }
 }
 
@@ -1325,20 +1310,22 @@ impl GlintCtrl {
                     let rr = (pr as f64 + (br - pr) as f64 * u).round() as i32;
                     if self.sb_left {
                         let x1 = (pw as f64 + (w - pw) as f64 * u).round() as i32;
-                        return CreateRoundRectRgn(-rr, y0, x1 + 1, y1 + 1, 2 * rr, 2 * rr);
+                        return CreateRoundRectRgn(0, y0, x1 + 1, y1 + 1, 2 * rr, 2 * rr);
                     }
                     let x0 = ((w - pw) as f64 * (1.0 - u)).round() as i32;
-                    return CreateRoundRectRgn(x0, y0, w + rr + 1, y1 + 1, 2 * rr, 2 * rr);
+                    return CreateRoundRectRgn(x0, y0, w, y1 + 1, 2 * rr, 2 * rr);
                 }
                 if self.collapsed {
                     let pw = w.min(self.px(SB_PEEK_W));
                     let ph = ht.min(self.px(SB_PEEK_H));
                     let pr = self.px(SB_PEEK_R).max(1);
                     let y0 = (ht - ph) / 2;
+                    // viên thuốc thu gọn: nằm TRỌN trong cửa sổ (bo cả 4 góc) để khi kéo cửa sổ ra giữa màn hình
+                    // vẫn hiện nguyên hình, không bị mép cửa sổ cắt mất nửa
                     if self.sb_left {
-                        return CreateRoundRectRgn(-pr, y0, pw + 1, y0 + ph + 1, 2 * pr, 2 * pr);
+                        return CreateRoundRectRgn(0, y0, pw, y0 + ph, 2 * pr, 2 * pr);
                     }
-                    return CreateRoundRectRgn(w - pw, y0, w + pr + 1, y0 + ph + 1, 2 * pr, 2 * pr);
+                    return CreateRoundRectRgn(w - pw, y0, w, y0 + ph, 2 * pr, 2 * pr);
                 }
                 let r = self.px(SB_R);
                 if self.sb_left {
@@ -1591,7 +1578,7 @@ impl GlintCtrl {
             "gs": self.style,
             "sb_left": self.sb_left,
             "sw": sw,
-            "gh": { "on": gh.on, "delay": gh.delay, "open": if gh.hover_open { "hover" } else { "click" } }
+            "gh": { "on": gh.on, "open": if gh.hover_open { "hover" } else { "click" } }
         })
     }
 
@@ -1904,7 +1891,7 @@ fn glint_collapse(app: &tauri::AppHandle, fast: bool) {
     let job = {
         let mut g = state.glint.lock().unwrap();
         if !g.vis || !g.dock || g.collapsed || g.pinned || g.busy || g.hwnd().is_none() { return; }
-        if !cfg.on || cfg.delay <= 0.0 { return; }
+        if !cfg.on { return; }
         g.job += 1;
         g.busy = true;
         g.busy_at = Some(Instant::now());
@@ -2268,14 +2255,24 @@ fn glint_drag_start(app: &tauri::AppHandle, seq: u64) {
             let mut pt = POINT::default();
             unsafe { let _ = GetCursorPos(&mut pt); }
             last_pt = pt;
+            let mut sb_refit = false;
             let (tx, mut ty) = if is_sb {
-                let g = glint.lock().unwrap();
-                let (l, r) = if let Some(m) = monitor_rect_at(pt.x, pt.y) {
-                    (m.left, m.right - g.w)
+                let (ml, mr, mt, mb) = if let Some(m) = monitor_rect_at(pt.x, pt.y) {
+                    (m.left, m.right, m.top, m.bottom)
                 } else {
-                    (0, unsafe { GetSystemMetrics(SM_CXSCREEN) } - g.w)
+                    (0, unsafe { GetSystemMetrics(SM_CXSCREEN) }, 0, unsafe { GetSystemMetrics(SM_CYSCREEN) })
                 };
-                ((ox + pt.x - sx).clamp(l, r.max(l)), oy)
+                let mut g = glint.lock().unwrap();
+                // đang kéo: theo dõi sát bên nào để viên thuốc dính đúng mép và nằm ngay dưới con trỏ
+                let new_left = pt.x < (ml + mr) / 2;
+                let min_x = ml;
+                let max_x = (mr - g.w).max(ml);
+                let tx = if new_left { pt.x } else { pt.x - g.w }.clamp(min_x, max_x);
+                if new_left != g.sb_left {
+                    g.sb_left = new_left;
+                    sb_refit = true;
+                }
+                (tx, (mt + (mb - mt - g.ht) / 2).max(mt))
             } else {
                 glint.lock().unwrap().clamp(ox + pt.x - sx, oy + pt.y - sy, pt.x, pt.y)
             };
@@ -2288,6 +2285,10 @@ fn glint_drag_start(app: &tauri::AppHandle, seq: u64) {
             cx += (tx as f64 - cx) * k;
             cy += (ty as f64 - cy) * k;
             glint.lock().unwrap().place(cx.round() as i32, cy.round() as i32, SET_WINDOW_POS_FLAGS(0));
+            if sb_refit {
+                let mut g = glint.lock().unwrap();
+                if g.job == job { g.fit(true); }
+            }
             if !held && (tx as f64 - cx).abs() < 0.6 && (ty as f64 - cy).abs() < 0.6 {
                 break;
             }
@@ -2422,7 +2423,7 @@ fn start_glint_watcher(app: tauri::AppHandle) {
         }
 
         if collapsed {
-            if !cfg.on || cfg.delay <= 0.0 || pinned {
+            if !cfg.on || pinned {
                 let app_c = app.clone();
                 std::thread::spawn(move || glint_reveal(&app_c, false));
                 continue;
@@ -2465,7 +2466,7 @@ fn start_glint_watcher(app: tauri::AppHandle) {
             continue;
         }
 
-        if !cfg.on || cfg.delay <= 0.0 || pinned { continue; }
+        if !cfg.on || pinned { continue; }
         let mut pt = POINT::default();
         unsafe { let _ = GetCursorPos(&mut pt); }
         let (inside, grace, pv_active) = {
@@ -2476,7 +2477,7 @@ fn start_glint_watcher(app: tauri::AppHandle) {
                 g.preview_until.map(|t| Instant::now() < t).unwrap_or(false),
             )
         };
-        if inside || idle_seconds() < cfg.delay || grace || pv_active {
+        if inside || grace || pv_active {
             continue;
         }
         let app_c = app.clone();

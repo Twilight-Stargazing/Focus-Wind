@@ -1,5 +1,5 @@
 #ifndef AppVersion
-  #error Hay chay build-tauri.bat de bien dich (so phien ban lay tu version.py)
+  #error Hay chay build.bat (so phien ban lay tu file VERSION)
 #endif
 
 [Setup]

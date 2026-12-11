@@ -1,14 +1,17 @@
 @echo off
-setlocal
+setlocal enabledelayedexpansion
 cd /d "%~dp0"
 echo === Focus Wind (Tauri/Rust): build release + bo cai ===
 
 where cargo >nul 2>nul || (echo Can cai Rust/Cargo truoc: https://rustup.rs & pause & exit /b 1)
 
+REM ---- Version lay tu file VERSION (nguon duy nhat) ----
 set "APPVER="
-for /f "tokens=3 delims== " %%V in ('findstr /r "^version *=" "src-tauri\Cargo.toml"') do if not defined APPVER set "APPVER=%%~V"
-if not defined APPVER set "APPVER=2.0.1"
-echo Phien ban: %APPVER%
+set /p APPVER=<VERSION
+if not defined APPVER set "APPVER=2.0.2"
+echo Phien ban: !APPVER!
+REM Dong bo VERSION -> Cargo.toml + tauri.conf.json
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\sync-version.ps1" >nul || (echo Dong bo version that bai & goto :err)
 
 pushd "src-tauri"
 cargo build --release || (popd & goto :err)
@@ -38,15 +41,19 @@ if not defined ISCC (
   exit /b 0
 )
 
-echo Dung trinh bien dich: "%ISCC%"
-"%ISCC%" /DAppVersion=%APPVER% "installer.iss" || goto :err
+echo Dung trinh bien dich: "!ISCC!"
+"!ISCC!" /DAppVersion=!APPVER! "installer.iss" || goto :err
 
 echo.
 echo === HOAN TAT ===
 echo Exe:    dist\FocusWind\FocusWind.exe
 echo Bo cai: dist\FocusWind-Setup.exe
-powershell -NoProfile -Command ^
-  "$e=Get-Item 'dist\FocusWind\FocusWind.exe'; $s=Get-Item 'dist\FocusWind-Setup.exe'; $h=(Get-FileHash $s.FullName -Algorithm SHA256).Hash.ToLower(); Write-Host ('Size EXE:   {0:N2} MB' -f ($e.Length/1MB)); Write-Host ('Size Setup: {0:N2} MB' -f ($s.Length/1MB)); Write-Host ('SHA256:     ' + $h)"
+
+REM ---- Tu ghi latest.json: version + url + sha256 (giu nguyen notes) ----
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\write-latest.ps1" -Version "!APPVER!" || goto :err
+
+echo.
+echo BUOC TIEP: tao Release v!APPVER! tren GitHub kem dist\FocusWind-Setup.exe, ROI MOI commit + push latest.json.
 if "%~1"=="--nopause" exit /b 0
 pause
 exit /b 0

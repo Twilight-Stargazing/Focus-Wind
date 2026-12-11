@@ -1,6 +1,6 @@
 [package]
 name = "focus-wind"
-version = "2.0.1"
+version = "2.0.2"
 description = "Focus Wind"
 authors = ["Twilight Stargazing"]
 edition = "2021"

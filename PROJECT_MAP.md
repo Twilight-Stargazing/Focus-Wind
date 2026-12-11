@@ -1,7 +1,7 @@
 # Bản đồ dự án Focus Wind (đọc file này trước, đừng quét cả thư mục)
 
 App desktop Windows: **Tauri v2 (Rust) + WebView2, chạy offline**. Không bundler JS, không framework frontend; toàn bộ backend Rust gom trong 1 file (`src-tauri/src/main.rs`) và toàn bộ UI nằm trong 1 file (`ui/index.html`).
-Cập nhật ngày 10/12/2026 (bản **2.0.1** — sửa lỗi & tinh chỉnh Glint, Cài đặt, Widget, trình phát nhạc).
+Cập nhật ngày 11/12/2026 (bản **2.0.2** — một nguồn version `VERSION` + `build.bat` tự ghi `latest.json`).
 
 ## Bảng file
 
@@ -17,9 +17,12 @@ Cập nhật ngày 10/12/2026 (bản **2.0.1** — sửa lỗi & tinh chỉnh Gl
 | `ui/index.html` (~2.190 dòng) | **UI (duy nhất)** | HTML + CSS + JS của cửa sổ chính (`#app`) và Glint (`#isl`), nối `api(...)` sang `window.__TAURI__.core.invoke('api_call', ...)` |
 | `ui/icon.ico` | Tài nguyên | Icon hiển thị trong giao diện (`<img src="icon.ico">`) |
 | `sounds/*.mp3` (6 file, ~13,8 MB) | Tài nguyên | Sound effect nền: `city`, `fire`, `lofi`, `rain`, `typing`, `wind` (do `rodio` phát trực tiếp từ đĩa) |
-| `build.bat` | Build | Đọc version từ `src-tauri/Cargo.toml` → `cargo build --release` → gom `dist/FocusWind/` → Inno Setup ra `dist/FocusWind-Setup.exe` |
-| `installer.iss` | Build | Bộ cài Inno Setup (cùng `AppId` với bản 1.5.0 để nâng cấp không mất dữ liệu; startup dùng cờ `--tray`) |
-| `latest.json` | Phát hành | Thông tin bản mới nhất (`version`, `url`, `notes`, `sha256`) |
+| `build.bat` | Build | Đọc version từ `VERSION` → đồng bộ sang `Cargo.toml`/`tauri.conf.json` → `cargo build --release` → gom `dist/FocusWind/` → Inno Setup ra `dist/FocusWind-Setup.exe` → tự ghi `latest.json` |
+| `VERSION` | Build | Phiên bản app (**nguồn duy nhất** — sửa ở đây, build.bat tự đồng bộ) |
+| `scripts/sync-version.ps1` | Build | Đồng bộ `VERSION` → `src-tauri/Cargo.toml` + `src-tauri/tauri.conf.json` |
+| `scripts/write-latest.ps1` | Build | Cập nhật `latest.json` (version + url + sha256, giữ `notes`) sau khi có bộ cài |
+| `installer.iss` | Build | Bộ cài Inno Setup (cùng `AppId` với bản 1.5.0 để nâng cấp không mất dữ liệu; startup dùng cờ `--tray`; nhận version qua `/DAppVersion`) |
+| `latest.json` | Phát hành | Thông tin bản mới nhất (`version`, `url`, `notes`, `sha256`) — `build.bat` tự ghi |
 | `.gitignore` | Git | Bỏ qua `src-tauri/target/`, `dist/`, `build/`, `*.log`, `*.tmp` |
 | `src-tauri/target/` | **Rác biên dịch** | Không đọc, không commit |
 | `dist/FocusWind/` + `dist/FocusWind-Setup.exe` | **Sản phẩm build** | Không sửa, không đọc, không commit |

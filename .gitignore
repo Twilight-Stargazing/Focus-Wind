@@ -1,5 +1,6 @@
 # Sản phẩm build & cache biên dịch (không phải mã nguồn)
 src-tauri/target/
+src-tauri/gen/
 dist/
 build/
 
